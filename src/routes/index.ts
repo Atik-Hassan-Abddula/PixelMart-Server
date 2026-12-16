@@ -1,0 +1,19 @@
+
+import { Router } from "express";
+import { sendResponse } from "../utils/api-response.js";
+
+const router = Router();
+
+router.get("/health", (_req, res) => {
+  return sendResponse(res, 200, {
+    success: true,
+    message: "PixelMart API is running successfully.",
+    data: {
+      status: "healthy",
+      service: "PixelMart Server",
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
+export default router;
