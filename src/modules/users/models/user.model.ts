@@ -1,4 +1,8 @@
-﻿import mongoose, { Schema, type InferSchemaType } from "mongoose";
+﻿import mongoose, {
+  Schema,
+  type InferSchemaType,
+  type Model,
+} from "mongoose";
 
 const userSchema = new Schema(
   {
@@ -16,7 +20,6 @@ const userSchema = new Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      index: true,
     },
 
     password: {
@@ -47,5 +50,6 @@ const userSchema = new Schema(
 
 export type UserDocument = InferSchemaType<typeof userSchema>;
 
-export const User =
-  mongoose.models.User || mongoose.model("User", userSchema);
+export const User: Model<UserDocument> =
+  (mongoose.models.User as Model<UserDocument>) ||
+  mongoose.model<UserDocument>("User", userSchema);
