@@ -1,8 +1,9 @@
-
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
 import apiRoutes from "./routes/index.js";
+import { notFoundHandler } from "./middlewares/not-found.js";
+import { globalErrorHandler } from "./middlewares/global-error.js";
 
 const app = express();
 
@@ -24,5 +25,11 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api", apiRoutes);
+
+// Handle unknown routes
+app.use(notFoundHandler);
+
+// Handle application errors
+app.use(globalErrorHandler);
 
 export default app;
