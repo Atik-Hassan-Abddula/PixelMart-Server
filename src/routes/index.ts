@@ -2,9 +2,11 @@
 import { Router } from "express";
 import { sendResponse } from "../utils/api-response.js";
 import authRoutes from "../modules/auth/routes/auth.route.js";
+import userRoutes from "../modules/users/routes/user.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
 router.get("/health", (_req, res) => {
   return sendResponse(res, 200, {
     success: true,
