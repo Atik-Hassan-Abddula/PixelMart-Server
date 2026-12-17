@@ -1,6 +1,8 @@
 ﻿import express from "express";
 import cors from "cors";
+import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
+import { getAuth } from "./config/auth.js";
 import apiRoutes from "./routes/index.js";
 import { notFoundHandler } from "./middlewares/not-found.js";
 import { globalErrorHandler } from "./middlewares/global-error.js";
@@ -25,6 +27,12 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api", apiRoutes);
+
+// Better Auth handler (lazy init - getAuth() must run only after connectDB()).
+// Mounted after legacy /api routes so existing /api/auth/register|login|me keep working.
+app.use("/api/auth", (req, res, next) => {
+  void toNodeHandler(getAuth())(req, res).catch(next);
+});
 
 // Handle unknown routes
 app.use(notFoundHandler);
