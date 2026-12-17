@@ -3,12 +3,16 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import { userRepository } from "../modules/users/repositories/user.repository.js";
-
-type UserRole = "USER" | "SELLER" | "ADMIN";
+import {
+  isStoredUserRole,
+  normalizeUserRole,
+  type AppUserRole,
+  type StoredUserRole,
+} from "../modules/users/types/roles.js";
 
 interface AccessTokenPayload {
   userId: string;
-  role: UserRole;
+  role: StoredUserRole;
 }
 
 declare global {
@@ -16,13 +20,11 @@ declare global {
     interface Request {
       user?: {
         id: string;
-        role: UserRole;
+        role: AppUserRole;
       };
     }
   }
 }
-
-const allowedRoles: readonly UserRole[] = ["USER", "SELLER", "ADMIN"];
 
 function isAccessTokenPayload(
   payload: unknown
@@ -36,8 +38,7 @@ function isAccessTokenPayload(
   return (
     typeof value.userId === "string" &&
     value.userId.trim().length > 0 &&
-    typeof value.role === "string" &&
-    allowedRoles.includes(value.role as UserRole)
+    isStoredUserRole(value.role)
   );
 }
 
@@ -102,9 +103,16 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
       });
     }
 
+    if (!isStoredUserRole(user.role)) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication failed.",
+      });
+    }
+
     req.user = {
       id: user._id.toString(),
-      role: user.role,
+      role: normalizeUserRole(user.role),
     };
 
     next();

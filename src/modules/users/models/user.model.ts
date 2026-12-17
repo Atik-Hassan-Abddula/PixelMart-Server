@@ -22,16 +22,18 @@ const userSchema = new Schema(
       trim: true,
     },
 
+    // Optional for Better Auth-created users (credential hash is stored in accounts.password).
+    // Legacy registration still sets this field explicitly.
     password: {
       type: String,
-      required: true,
+      required: false,
       select: false,
     },
 
     role: {
       type: String,
-      enum: ["USER", "SELLER", "ADMIN"],
-      default: "USER",
+      enum: ["BUYER", "SELLER", "ADMIN", "USER"],
+      default: "BUYER",
       required: true,
     },
 

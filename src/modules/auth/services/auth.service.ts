@@ -1,6 +1,7 @@
 ﻿import { userRepository } from "../../users/repositories/user.repository.js";
 import type { RegisterInput } from "../validations/auth.validation.js";
 import { hashPassword } from "../utils/password.js";
+import { normalizeUserRole } from "../../users/types/roles.js";
 
 export async function registerUser(input: RegisterInput) {
   const existingUser = await userRepository.findUserByEmail(input.email);
@@ -23,7 +24,7 @@ export async function registerUser(input: RegisterInput) {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
-    role: user.role,
+    role: normalizeUserRole(user.role),
     status: user.status,
     createdAt: user.createdAt,
   };

@@ -1,9 +1,8 @@
 import type { RequestHandler } from "express";
-
-type UserRole = "USER" | "SELLER" | "ADMIN";
+import type { AppUserRole } from "../modules/users/types/roles.js";
 
 export const authorizeRoles = (
-  ...allowedRoles: UserRole[]
+  ...allowedRoles: AppUserRole[]
 ): RequestHandler => {
   return (req, res, next) => {
     if (!req.user) {
