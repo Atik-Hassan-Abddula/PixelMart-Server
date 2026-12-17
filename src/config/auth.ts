@@ -1,0 +1,63 @@
+﻿import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import bcrypt from "bcryptjs";
+import { env } from "./env.js";
+import { getMongoDb } from "./db.js";
+
+const BCRYPT_SALT_ROUNDS = 12;
+
+function createAuth() {
+  return betterAuth({
+    appName: "PixelMart",
+    baseURL: env.BETTER_AUTH_URL,
+    basePath: "/api/auth",
+    secret: env.BETTER_AUTH_SECRET,
+    trustedOrigins: [env.CLIENT_URL],
+    database: mongodbAdapter(getMongoDb(), {
+      usePlural: true,
+    }),
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      password: {
+        hash: async (password) => {
+          return bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+        },
+        verify: async ({ hash, password }) => {
+          return bcrypt.compare(password, hash);
+        },
+      },
+    },
+    user: {
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "BUYER",
+          input: false,
+        },
+        status: {
+          type: "string",
+          required: false,
+          defaultValue: "ACTIVE",
+          input: false,
+        },
+      },
+    },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+let authInstance: Auth | undefined;
+
+export function getAuth(): Auth {
+  if (!authInstance) {
+    // Accessing the native DB happens here (not at module import time).
+    // connectDB() must complete before the first getAuth() call.
+    authInstance = createAuth();
+  }
+
+  return authInstance;
+}

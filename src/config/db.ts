@@ -1,4 +1,5 @@
 ﻿import mongoose from "mongoose";
+import type { Db } from "mongodb";
 import { env } from "./env.js";
 
 export async function connectDB(): Promise<void> {
@@ -17,4 +18,17 @@ export async function connectDB(): Promise<void> {
     console.error("MongoDB connection failed:", error);
     throw error;
   }
+}
+
+export function getMongoDb(): Db {
+  const db = mongoose.connection.db;
+
+  if (!db) {
+    throw new Error(
+      "MongoDB is not connected. Call connectDB() before accessing the database."
+    );
+  }
+
+  // Mongoose bundles its own mongodb type copy; runtime object is the same driver Db.
+  return db as unknown as Db;
 }
