@@ -39,3 +39,38 @@ export const initiatePaymentSchema = z
   .strict();
 
 export type InitiatePaymentInput = z.infer<typeof initiatePaymentSchema>;
+
+const checkoutItemSchema = z
+  .object({
+    productId: objectIdSchema,
+    quantity: z.literal(1).optional().default(1),
+  })
+  .strict();
+
+// Client-facing Stripe Checkout creation request.
+// Accepts only product IDs (+ fixed digital quantity) and optional currency.
+// Buyer identity, prices, seller IDs, discounts, totals are server-controlled.
+export const createCheckoutSchema = z
+  .object({
+    items: z.array(checkoutItemSchema).min(1, "At least one product is required.").max(20, "An order can contain at most 20 items."),
+    currency: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-z]{3}$/, "Currency must be a 3-letter ISO code.")
+      .optional(),
+    checkoutIdempotencyKey: z.string().trim().min(1).max(128).optional(),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    const ids = data.items.map((item) => item.productId.toLowerCase());
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: "Duplicate products are not allowed in the same checkout.",
+      });
+    }
+  });
+
+export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;

@@ -30,4 +30,12 @@ export const env = {
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? "http://localhost:5000",
   JWT_SECRET: jwtSecret,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? "1d",
+  // Stripe (lazy-validated in Stripe config/service; do not log values)
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY ?? "",
+  STRIPE_API_VERSION: process.env.STRIPE_API_VERSION ?? "",
+  STRIPE_CHECKOUT_CURRENCY: (process.env.STRIPE_CHECKOUT_CURRENCY ?? "USD").toUpperCase(),
+  STRIPE_CHECKOUT_SUCCESS_URL:
+    process.env.STRIPE_CHECKOUT_SUCCESS_URL ?? "",
+  STRIPE_CHECKOUT_CANCEL_URL:
+    process.env.STRIPE_CHECKOUT_CANCEL_URL ?? "",
 };

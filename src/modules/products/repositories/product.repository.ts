@@ -106,6 +106,17 @@ export const productRepository = {
     return Product.findOne({ _id: productId, status: "APPROVED" }).lean();
   },
 
+  async findApprovedByIds(productIds: string[]) {
+    if (productIds.length === 0) {
+      return [];
+    }
+
+    return Product.find({
+      _id: { $in: productIds },
+      status: "APPROVED",
+    }).lean();
+  },
+
   async aggregatePublicProducts(pipeline: unknown[]) {
     return Product.aggregate(pipeline as never[]);
   },
