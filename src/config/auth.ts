@@ -18,7 +18,8 @@ function createAuth() {
     }),
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 8,
+      // Assignment-10 minimum: >=6 chars, with uppercase and lowercase checks enforced in app validation.
+      minPasswordLength: 6,
       maxPasswordLength: 128,
       password: {
         hash: async (password) => {
