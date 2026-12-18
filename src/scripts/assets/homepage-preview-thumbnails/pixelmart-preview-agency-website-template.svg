@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#e2e8f0"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/></filter><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs>
+<rect width="1200" height="900" fill="#e2e8f0"/>
+<g filter="url(#sh)"><rect x="70" y="60" width="1060" height="780" rx="18" fill="#ffffff"/></g>
+<rect x="70" y="60" width="1060" height="54" rx="18" fill="#f8fafc"/><rect x="70" y="96" width="1060" height="18" fill="#f8fafc"/>
+<circle cx="100" cy="87" r="7" fill="#f87171"/><circle cx="122" cy="87" r="7" fill="#fbbf24"/><circle cx="144" cy="87" r="7" fill="#4ade80"/>
+<rect x="430" y="74" width="340" height="26" rx="13" fill="#e5e7eb"/>
+<text x="600" y="92" class="sans" font-size="12" fill="#6b7280" text-anchor="middle">www.studio-agency.com</text>
+<!-- Nav -->
+<text x="120" y="155" class="sans" font-size="20" font-weight="700" fill="#1e3a8a">AGENCY.</text>
+<text x="760" y="155" class="sans" font-size="13" fill="#475569">Services</text><text x="850" y="155" class="sans" font-size="13" fill="#475569">Work</text><text x="940" y="155" class="sans" font-size="13" fill="#475569">About</text><text x="1030" y="155" class="sans" font-size="13" fill="#475569">Contact</text>
+<rect x="1040" y="135" width="60" height="32" rx="8" fill="#1e3a8a"/><text x="1053" y="156" class="sans" font-size="12" font-weight="600" fill="#fff">Let's talk</text>
+<!-- Hero -->
+<rect x="100" y="185" width="1000" height="320" rx="0" fill="url(#ag)"/>
+<text x="150" y="260" class="sans" font-size="15" fill="#93c5fd" letter-spacing="3">DIGITAL AGENCY</text>
+<text x="150" y="320" class="sans" font-size="52" font-weight="700" fill="#ffffff">We build brands</text>
+<text x="150" y="378" class="sans" font-size="52" font-weight="700" fill="#93c5fd">people remember.</text>
+<text x="150" y="430" class="sans" font-size="16" fill="#bfdbfe">Strategy, design, and development for ambitious companies.</text>
+<rect x="150" y="452" width="150" height="44" rx="10" fill="#f97316"/><text x="178" y="480" class="sans" font-size="14" font-weight="700" fill="#fff">View our work</text>
+<rect x="320" y="452" width="130" height="44" rx="10" fill="none" stroke="#93c5fd"/><text x="350" y="480" class="sans" font-size="14" fill="#e0e7ff">Our services</text>
+<circle cx="920" cy="345" r="130" fill="#3b82f6" opacity="0.15"/><circle cx="970" cy="330" r="90" fill="#f97316" opacity="0.18"/>
+<rect x="820" y="250" width="200" height="190" rx="16" fill="#ffffff" opacity="0.1" stroke="#93c5fd" stroke-opacity="0.3"/>
+<text x="860" y="320" class="sans" font-size="40" font-weight="700" fill="#ffffff">120+</text>
+<text x="860" y="348" class="sans" font-size="14" fill="#bfdbfe">Projects delivered</text>
+<text x="860" y="400" class="sans" font-size="14" fill="#bfdbfe">Worldwide clients</text>
+<!-- Services -->
+<text x="150" y="560" class="sans" font-size="26" font-weight="700" fill="#1e293b">Our Services</text>
+<g filter="url(#sh)"><rect x="150" y="585" width="270" height="150" rx="16" fill="#eff6ff"/></g><circle cx="185" cy="625" r="20" fill="#2563eb" opacity="0.15"/><rect x="175" y="615" width="20" height="20" rx="5" fill="#2563eb"/><text x="185" y="670" class="sans" font-size="18" font-weight="700" fill="#1e293b">Brand Strategy</text><text x="185" y="696" class="sans" font-size="13" fill="#64748b">Positioning & identity</text><g filter="url(#sh)"><rect x="450" y="585" width="270" height="150" rx="16" fill="#fff7ed"/></g><circle cx="485" cy="625" r="20" fill="#ea580c" opacity="0.15"/><rect x="475" y="615" width="20" height="20" rx="5" fill="#ea580c"/><text x="485" y="670" class="sans" font-size="18" font-weight="700" fill="#1e293b">Web Design</text><text x="485" y="696" class="sans" font-size="13" fill="#64748b">Beautiful, fast websites</text><g filter="url(#sh)"><rect x="750" y="585" width="270" height="150" rx="16" fill="#f0fdf4"/></g><circle cx="785" cy="625" r="20" fill="#16a34a" opacity="0.15"/><rect x="775" y="615" width="20" height="20" rx="5" fill="#16a34a"/><text x="785" y="670" class="sans" font-size="18" font-weight="700" fill="#1e293b">Development</text><text x="785" y="696" class="sans" font-size="13" fill="#64748b">Scalable digital products</text>
+<text x="150" y="790" class="sans" font-size="13" fill="#94a3b8">Agency Website Template • Responsive landing page</text>
+
+</svg>

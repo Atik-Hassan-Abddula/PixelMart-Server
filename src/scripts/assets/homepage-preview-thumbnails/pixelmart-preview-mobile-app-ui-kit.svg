@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#f0fdfa"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/></filter> <filter id="sh2" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.22"/></filter><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#134e4a"/></linearGradient></defs>
+<rect width="1200" height="900" fill="#f0fdfa"/>
+<circle cx="140" cy="120" r="220" fill="#99f6e4" opacity="0.35"/><circle cx="1080" cy="780" r="260" fill="#5eead4" opacity="0.25"/>
+<text x="600" y="78" class="sans" font-size="34" font-weight="700" fill="#134e4a" text-anchor="middle">Mobile App UI Kit</text>
+<text x="600" y="110" class="sans" font-size="16" fill="#0f766e" text-anchor="middle">Fintech &amp; productivity app screens</text>
+<g filter="url(#sh2)"><rect x="150" y="160" width="260" height="620" rx="38" fill="#111827"/></g>
+<rect x="160" y="170" width="240" height="600" rx="30" fill="#ffffff"/>
+<rect x="245" y="180" width="70" height="18" rx="9" fill="#111827"/>
+<text x="190" y="240" class="sans" font-size="13" fill="#6b7280">Good morning</text>
+<text x="190" y="268" class="sans" font-size="22" font-weight="700" fill="#111827">Welcome back</text>
+<rect x="185" y="290" width="190" height="110" rx="18" fill="url(#mg)"/>
+<text x="205" y="325" class="sans" font-size="12" fill="#99f6e4">Total balance</text>
+<text x="205" y="362" class="sans" font-size="30" font-weight="700" fill="#ffffff">$12,480</text>
+<text x="205" y="385" class="sans" font-size="11" fill="#a7f3d0">••••  4829</text>
+<circle cx="213" cy="440" r="24" fill="#ecfeff"/><circle cx="213" cy="440" r="10" fill="none" stroke="#0f766e" stroke-width="2"/><text x="213" y="482" class="sans" font-size="11" fill="#374151" text-anchor="middle">Send</text><circle cx="283" cy="440" r="24" fill="#ecfeff"/><circle cx="283" cy="440" r="10" fill="none" stroke="#0f766e" stroke-width="2"/><text x="283" y="482" class="sans" font-size="11" fill="#374151" text-anchor="middle">Receive</text><circle cx="353" cy="440" r="24" fill="#ecfeff"/><circle cx="353" cy="440" r="10" fill="none" stroke="#0f766e" stroke-width="2"/><text x="353" y="482" class="sans" font-size="11" fill="#374151" text-anchor="middle">Bills</text>
+<text x="190" y="525" class="sans" font-size="14" font-weight="700" fill="#111827">Recent activity</text>
+<rect x="185" y="540" width="190" height="52" rx="12" fill="#f8fafc"/><circle cx="208" cy="566" r="14" fill="#ccfbf1"/><text x="232" y="562" class="sans" font-size="12" fill="#111827">Coffee shop</text><text x="360" y="562" class="sans" font-size="12" font-weight="600" fill="#374151" text-anchor="end">-$4.50</text><text x="232" y="578" class="sans" font-size="10" fill="#9ca3af">Today</text><rect x="185" y="602" width="190" height="52" rx="12" fill="#f8fafc"/><circle cx="208" cy="628" r="14" fill="#ccfbf1"/><text x="232" y="624" class="sans" font-size="12" fill="#111827">Salary deposit</text><text x="360" y="624" class="sans" font-size="12" font-weight="600" fill="#059669" text-anchor="end">+$2,400</text><text x="232" y="640" class="sans" font-size="10" fill="#9ca3af">Today</text><rect x="185" y="664" width="190" height="52" rx="12" fill="#f8fafc"/><circle cx="208" cy="690" r="14" fill="#ccfbf1"/><text x="232" y="686" class="sans" font-size="12" fill="#111827">Groceries</text><text x="360" y="686" class="sans" font-size="12" font-weight="600" fill="#374151" text-anchor="end">-$32.10</text><text x="232" y="702" class="sans" font-size="10" fill="#9ca3af">Today</text>
+<g filter="url(#sh2)"><rect x="470" y="140" width="260" height="620" rx="38" fill="#111827"/></g>
+<rect x="480" y="150" width="240" height="600" rx="30" fill="#ffffff"/>
+<rect x="565" y="160" width="70" height="18" rx="9" fill="#111827"/>
+<text x="510" y="225" class="sans" font-size="20" font-weight="700" fill="#111827">Analytics</text>
+<text x="510" y="248" class="sans" font-size="12" fill="#6b7280">Monthly spending</text>
+<g filter="url(#sh)"><rect x="500" y="270" width="200" height="170" rx="16" fill="#f0fdfa"/></g>
+<rect x="520" y="380" width="14" height="40" rx="7" fill="#99f6e4"/><rect x="544" y="350" width="14" height="70" rx="7" fill="#99f6e4"/><rect x="568" y="365" width="14" height="55" rx="7" fill="#99f6e4"/><rect x="592" y="320" width="14" height="100" rx="7" fill="#99f6e4"/><rect x="616" y="340" width="14" height="80" rx="7" fill="#99f6e4"/><rect x="640" y="300" width="14" height="120" rx="7" fill="#0f766e"/><rect x="664" y="325" width="14" height="95" rx="7" fill="#99f6e4"/>
+<text x="600" y="468" class="sans" font-size="12" fill="#6b7280" text-anchor="middle">Mon — Sun</text>
+<text x="510" y="505" class="sans" font-size="14" font-weight="700" fill="#111827">Categories</text>
+<text x="510" y="540" class="sans" font-size="12" fill="#374151">Shopping</text><text x="690" y="540" class="sans" font-size="12" font-weight="600" fill="#374151" text-anchor="end">54%</text><rect x="510" y="548" width="180" height="8" rx="4" fill="#e5e7eb"/><rect x="510" y="548" width="97" height="8" rx="4" fill="#0f766e"/><text x="510" y="592" class="sans" font-size="12" fill="#374151">Food</text><text x="690" y="592" class="sans" font-size="12" font-weight="600" fill="#374151" text-anchor="end">28%</text><rect x="510" y="600" width="180" height="8" rx="4" fill="#e5e7eb"/><rect x="510" y="600" width="50" height="8" rx="4" fill="#14b8a6"/><text x="510" y="644" class="sans" font-size="12" fill="#374151">Transport</text><text x="690" y="644" class="sans" font-size="12" font-weight="600" fill="#374151" text-anchor="end">18%</text><rect x="510" y="652" width="180" height="8" rx="4" fill="#e5e7eb"/><rect x="510" y="652" width="32" height="8" rx="4" fill="#99f6e4"/>
+<rect x="500" y="700" width="200" height="44" rx="14" fill="#0f766e"/><text x="600" y="728" class="sans" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">View Report</text>
+<g filter="url(#sh2)"><rect x="790" y="160" width="260" height="620" rx="38" fill="#111827"/></g>
+<rect x="800" y="170" width="240" height="600" rx="30" fill="#ffffff"/>
+<rect x="885" y="180" width="70" height="18" rx="9" fill="#111827"/>
+<circle cx="920" cy="270" r="44" fill="#ccfbf1"/><circle cx="920" cy="260" r="16" fill="#5eead4"/><ellipse cx="920" cy="300" rx="26" ry="18" fill="#5eead4"/>
+<text x="920" y="345" class="sans" font-size="20" font-weight="700" fill="#111827" text-anchor="middle">Alex Morgan</text>
+<text x="920" y="368" class="sans" font-size="12" fill="#6b7280" text-anchor="middle">profile screen preview</text>
+<rect x="825" y="400" width="190" height="48" rx="12" fill="#f0fdfa"/><text x="845" y="430" class="sans" font-size="13" fill="#374151">Personal info</text><text x="995" y="430" class="sans" font-size="16" fill="#9ca3af" text-anchor="end">›</text><rect x="825" y="458" width="190" height="48" rx="12" fill="#f9fafb"/><text x="845" y="488" class="sans" font-size="13" fill="#374151">Notifications</text><text x="995" y="488" class="sans" font-size="16" fill="#9ca3af" text-anchor="end">›</text><rect x="825" y="516" width="190" height="48" rx="12" fill="#f9fafb"/><text x="845" y="546" class="sans" font-size="13" fill="#374151">Security</text><text x="995" y="546" class="sans" font-size="16" fill="#9ca3af" text-anchor="end">›</text><rect x="825" y="574" width="190" height="48" rx="12" fill="#f9fafb"/><text x="845" y="604" class="sans" font-size="13" fill="#374151">Payment methods</text><text x="995" y="604" class="sans" font-size="16" fill="#9ca3af" text-anchor="end">›</text><rect x="825" y="632" width="190" height="48" rx="12" fill="#f9fafb"/><text x="845" y="662" class="sans" font-size="13" fill="#374151">Help center</text><text x="995" y="662" class="sans" font-size="16" fill="#9ca3af" text-anchor="end">›</text>
+<rect x="825" y="705" width="190" height="44" rx="14" fill="#fef2f2"/><text x="920" y="733" class="sans" font-size="13" font-weight="600" fill="#dc2626" text-anchor="middle">Sign out</text>
+
+</svg>

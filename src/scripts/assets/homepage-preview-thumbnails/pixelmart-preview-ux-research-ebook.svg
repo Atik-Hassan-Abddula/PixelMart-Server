@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#172554"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.25"/></filter><linearGradient id="bg10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#312e81"/></linearGradient>
+<linearGradient id="cov10" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs>
+<rect width="1200" height="900" fill="#172554"/>
+<rect width="1200" height="900" fill="url(#bg10)" opacity="0.8"/>
+<circle cx="250" cy="180" r="220" fill="#fb923c" opacity="0.08"/><circle cx="1000" cy="750" r="240" fill="#60a5fa" opacity="0.08"/>
+<text x="120" y="120" class="sans" font-size="14" fill="#fb923c" letter-spacing="4">PIXELMART PREVIEW • E-BOOK</text>
+<text x="120" y="190" class="serif" font-size="56" font-weight="700" fill="#eff6ff">UX Research</text>
+<text x="120" y="250" class="serif" font-size="56" font-weight="700" fill="#fb923c">Guide</text>
+<text x="120" y="310" class="sans" font-size="20" fill="#bfdbfe">A beginner-friendly guide to understanding users,</text>
+<text x="120" y="340" class="sans" font-size="20" fill="#bfdbfe">running interviews, and testing with confidence.</text>
+<line x1="120" y1="390" x2="280" y2="390" stroke="#fb923c" stroke-width="3"/>
+<circle cx="132" cy="440" r="5" fill="#fb923c"/><text x="152" y="446" class="sans" font-size="16" fill="#dbeafe">User interview frameworks</text><circle cx="132" cy="484" r="5" fill="#fb923c"/><text x="152" y="490" class="sans" font-size="16" fill="#dbeafe">Usability testing checklists</text><circle cx="132" cy="528" r="5" fill="#fb923c"/><text x="152" y="534" class="sans" font-size="16" fill="#dbeafe">Persona & journey mapping</text><circle cx="132" cy="572" r="5" fill="#fb923c"/><text x="152" y="578" class="sans" font-size="16" fill="#dbeafe">Actionable research templates</text>
+<!-- Book mockup -->
+<g filter="url(#sh)">
+  <rect x="700" y="180" width="340" height="480" rx="6" fill="url(#cov10)"/>
+  <rect x="700" y="180" width="18" height="480" rx="4" fill="#0f172a"/>
+</g>
+<rect x="740" y="220" width="260" height="400" rx="2" fill="none" stroke="#fb923c" stroke-opacity="0.4"/>
+<text x="870" y="290" class="sans" font-size="12" fill="#fb923c" text-anchor="middle" letter-spacing="4">PRACTICAL HANDBOOK</text>
+<text x="870" y="360" class="serif" font-size="44" font-weight="700" fill="#eff6ff" text-anchor="middle">UX Research</text>
+<text x="870" y="412" class="serif" font-size="44" font-weight="700" fill="#fb923c" text-anchor="middle">Guide</text>
+<line x1="810" y1="445" x2="930" y2="445" stroke="#fb923c" stroke-width="2"/>
+<text x="870" y="485" class="sans" font-size="13" fill="#bfdbfe" text-anchor="middle">Methods, interviews</text>
+<text x="870" y="510" class="sans" font-size="13" fill="#bfdbfe" text-anchor="middle">&amp; usability testing</text>
+<!-- simple user research icon -->
+<circle cx="870" cy="565" r="18" fill="none" stroke="#fb923c" stroke-width="1.8"/><circle cx="870" cy="560" r="6" fill="#fb923c" opacity="0.6"/><path d="M854 585 c0-9 32-9 32 0" fill="none" stroke="#fb923c" stroke-width="1.8"/>
+<circle cx="830" cy="575" r="10" fill="none" stroke="#93c5fd" stroke-width="1.2" opacity="0.6"/>
+<circle cx="910" cy="575" r="10" fill="none" stroke="#93c5fd" stroke-width="1.2" opacity="0.6"/>
+<text x="870" y="640" class="sans" font-size="10" fill="#93c5fd" text-anchor="middle" letter-spacing="3">PIXELMART PREVIEW</text>
+<g filter="url(#sh)" opacity="0.6"><rect x="660" y="210" width="40" height="460" rx="4" fill="#1e3a8a"/></g>
+<text x="600" y="820" class="sans" font-size="13" fill="#93c5fd" text-anchor="middle" opacity="0.7">Premium e-book cover &amp; preview • UX / research</text>
+
+</svg>

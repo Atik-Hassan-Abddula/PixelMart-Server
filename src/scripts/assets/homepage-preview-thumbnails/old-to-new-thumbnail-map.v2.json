@@ -1,0 +1,80 @@
+{
+  "marker": "PIXELMART_HOMEPAGE_PREVIEW_2026_V2",
+  "batchId": "PIXELMART_HOMEPAGE_PREVIEW_2026_V2",
+  "database": "pixelmart",
+  "generatedAt": "2026-12-18T14:45:26.119Z",
+  "items": [
+    {
+      "productId": "6b253aef7a5023589b7197e7",
+      "productName": "PixelMart Preview UI Dashboard Kit",
+      "oldThumbnailFileId": "6b253aec7a5023589b7197e3",
+      "newThumbnailFileId": "6b2546eac2866186fd91106d"
+    },
+    {
+      "productId": "6b253af27a5023589b7197ec",
+      "productName": "PixelMart Preview Mobile App UI Kit",
+      "oldThumbnailFileId": "6b253af07a5023589b7197e8",
+      "newThumbnailFileId": "6b2546ecc2866186fd91106f"
+    },
+    {
+      "productId": "6b253af57a5023589b7197f1",
+      "productName": "PixelMart Preview Agency Website Template",
+      "oldThumbnailFileId": "6b253af37a5023589b7197ed",
+      "newThumbnailFileId": "6b2546f0c2866186fd911071"
+    },
+    {
+      "productId": "6b253af87a5023589b7197f6",
+      "productName": "PixelMart Preview Portfolio Website Template",
+      "oldThumbnailFileId": "6b253af67a5023589b7197f2",
+      "newThumbnailFileId": "6b2546f2c2866186fd911073"
+    },
+    {
+      "productId": "6b253afb7a5023589b7197fb",
+      "productName": "PixelMart Preview React Admin Starter",
+      "oldThumbnailFileId": "6b253af97a5023589b7197f7",
+      "newThumbnailFileId": "6b2546f4c2866186fd911075"
+    },
+    {
+      "productId": "6b253afe7a5023589b719800",
+      "productName": "PixelMart Preview Node API Boilerplate",
+      "oldThumbnailFileId": "6b253afd7a5023589b7197fc",
+      "newThumbnailFileId": "6b2546f6c2866186fd911077"
+    },
+    {
+      "productId": "6b253b037a5023589b719805",
+      "productName": "PixelMart Preview Icon Pack",
+      "oldThumbnailFileId": "6b253b017a5023589b719801",
+      "newThumbnailFileId": "6b2546f8c2866186fd911079"
+    },
+    {
+      "productId": "6b253b067a5023589b71980a",
+      "productName": "PixelMart Preview Illustration Set",
+      "oldThumbnailFileId": "6b253b057a5023589b719806",
+      "newThumbnailFileId": "6b2546fbc2866186fd91107b"
+    },
+    {
+      "productId": "6b253b0a7a5023589b71980f",
+      "productName": "PixelMart Preview Freelance Pricing E-book",
+      "oldThumbnailFileId": "6b253b087a5023589b71980b",
+      "newThumbnailFileId": "6b2546fdc2866186fd91107d"
+    },
+    {
+      "productId": "6b253b0d7a5023589b719814",
+      "productName": "PixelMart Preview UX Research E-book",
+      "oldThumbnailFileId": "6b253b0b7a5023589b719810",
+      "newThumbnailFileId": "6b254700c2866186fd91107f"
+    },
+    {
+      "productId": "6b253b107a5023589b719819",
+      "productName": "PixelMart Preview Pitch Deck Template",
+      "oldThumbnailFileId": "6b253b0e7a5023589b719815",
+      "newThumbnailFileId": "6b254702c2866186fd911081"
+    },
+    {
+      "productId": "6b253b137a5023589b71981e",
+      "productName": "PixelMart Preview Marketing Slides Template",
+      "oldThumbnailFileId": "6b253b117a5023589b71981a",
+      "newThumbnailFileId": "6b254704c2866186fd911083"
+    }
+  ]
+}

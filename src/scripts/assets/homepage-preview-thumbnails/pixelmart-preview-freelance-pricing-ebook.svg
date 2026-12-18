@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#1a2e1f"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.25"/></filter><linearGradient id="bg9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14532d"/><stop offset="100%" stop-color="#1f2937"/></linearGradient>
+<linearGradient id="cov9" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#166534"/><stop offset="100%" stop-color="#052e16"/></linearGradient></defs>
+<rect width="1200" height="900" fill="#1a2e1f"/>
+<rect width="1200" height="900" fill="url(#bg9)" opacity="0.7"/>
+<circle cx="950" cy="150" r="260" fill="#d4a853" opacity="0.07"/><circle cx="200" cy="750" r="200" fill="#86efac" opacity="0.06"/>
+<text x="120" y="120" class="sans" font-size="14" fill="#d4a853" letter-spacing="4">PIXELMART PREVIEW • E-BOOK</text>
+<text x="120" y="190" class="serif" font-size="56" font-weight="700" fill="#f0fdf4">Freelance Pricing</text>
+<text x="120" y="250" class="serif" font-size="56" font-weight="700" fill="#d4a853">E-book</text>
+<text x="120" y="310" class="sans" font-size="20" fill="#bbf7d0">Practical strategies for confident rates,</text>
+<text x="120" y="340" class="sans" font-size="20" fill="#bbf7d0">better proposals, and sustainable income.</text>
+<line x1="120" y1="390" x2="280" y2="390" stroke="#d4a853" stroke-width="3"/>
+<circle cx="132" cy="440" r="5" fill="#d4a853"/><text x="152" y="446" class="sans" font-size="16" fill="#dcfce7">Value-based pricing frameworks</text><circle cx="132" cy="484" r="5" fill="#d4a853"/><text x="152" y="490" class="sans" font-size="16" fill="#dcfce7">Proposal & scope templates</text><circle cx="132" cy="528" r="5" fill="#d4a853"/><text x="152" y="534" class="sans" font-size="16" fill="#dcfce7">Client negotiation tips</text><circle cx="132" cy="572" r="5" fill="#d4a853"/><text x="152" y="578" class="sans" font-size="16" fill="#dcfce7">Real-world pricing examples</text>
+<!-- Book mockup -->
+<g filter="url(#sh)">
+  <rect x="700" y="180" width="340" height="480" rx="6" fill="url(#cov9)"/>
+  <rect x="700" y="180" width="18" height="480" rx="4" fill="#052e16"/>
+</g>
+<rect x="740" y="220" width="260" height="400" rx="2" fill="none" stroke="#d4a853" stroke-opacity="0.4"/>
+<text x="870" y="290" class="sans" font-size="12" fill="#d4a853" text-anchor="middle" letter-spacing="4">THE COMPLETE GUIDE</text>
+<text x="870" y="360" class="serif" font-size="42" font-weight="700" fill="#f0fdf4" text-anchor="middle">Freelance</text>
+<text x="870" y="410" class="serif" font-size="42" font-weight="700" fill="#d4a853" text-anchor="middle">Pricing</text>
+<line x1="810" y1="445" x2="930" y2="445" stroke="#d4a853" stroke-width="2"/>
+<text x="870" y="485" class="sans" font-size="13" fill="#bbf7d0" text-anchor="middle">Charge what you&#39;re worth</text>
+<text x="870" y="510" class="sans" font-size="13" fill="#bbf7d0" text-anchor="middle">with confidence</text>
+<circle cx="870" y="570" r="28" fill="none" stroke="#d4a853" stroke-width="1.5"/>
+<text x="870" y="577" class="serif" font-size="24" fill="#d4a853" text-anchor="middle">$</text>
+<text x="870" y="640" class="sans" font-size="10" fill="#86efac" text-anchor="middle" letter-spacing="3">PIXELMART PREVIEW</text>
+<!-- Back cover hint -->
+<g filter="url(#sh)" opacity="0.6"><rect x="660" y="210" width="40" height="460" rx="4" fill="#064e3b"/></g>
+<text x="600" y="820" class="sans" font-size="13" fill="#86efac" text-anchor="middle" opacity="0.7">Premium e-book cover &amp; preview • Business / freelance</text>
+
+</svg>

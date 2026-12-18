@@ -12,6 +12,7 @@ import paymentRoutes from "../modules/payments/routes/payment.route.js";
 import buyerOrderRoutes from "../modules/orders/routes/buyer-order.route.js";
 import reviewRoutes from "../modules/reviews/routes/review.route.js";
 import dashboardRoutes from "../modules/dashboard/routes/dashboard.route.js";
+import publicHomeRoutes from "../modules/public-home/routes/public-home.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
@@ -25,6 +26,7 @@ router.use("/payments", paymentRoutes);
 router.use("/buyer/orders", buyerOrderRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/public", publicHomeRoutes);
 router.get("/health", (_req, res) => {
   return sendResponse(res, 200, {
     success: true,

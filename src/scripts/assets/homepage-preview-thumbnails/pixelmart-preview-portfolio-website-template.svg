@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#f5f5f4"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/></filter></defs>
+<rect width="1200" height="900" fill="#f5f5f4"/>
+<g filter="url(#sh)"><rect x="80" y="60" width="1040" height="780" rx="18" fill="#fafaf9"/></g>
+<rect x="80" y="60" width="1040" height="54" rx="18" fill="#ffffff"/><rect x="80" y="96" width="1040" height="18" fill="#ffffff"/>
+<circle cx="110" cy="87" r="7" fill="#f87171"/><circle cx="132" cy="87" r="7" fill="#fbbf24"/><circle cx="154" cy="87" r="7" fill="#4ade80"/>
+<text x="140" y="155" class="sans" font-size="18" font-weight="700" fill="#1c1917">ALEX MORGAN</text>
+<text x="760" y="155" class="sans" font-size="13" fill="#57534e">Work</text><text x="845" y="155" class="sans" font-size="13" fill="#57534e">About</text><text x="930" y="155" class="sans" font-size="13" fill="#57534e">Journal</text><text x="1015" y="155" class="sans" font-size="13" fill="#57534e">Contact</text>
+<line x1="110" y1="180" x2="1090" y2="180" stroke="#e7e5e4"/>
+<!-- Hero -->
+<text x="140" y="280" class="sans" font-size="16" fill="#a16207" letter-spacing="2">DESIGNER &amp; DEVELOPER</text>
+<text x="140" y="355" class="serif" font-size="68" font-weight="700" fill="#1c1917">Crafting digital</text>
+<text x="140" y="430" class="serif" font-size="68" font-weight="700" fill="#a8a29e">experiences.</text>
+<text x="140" y="490" class="sans" font-size="18" fill="#57534e">I help brands and startups build thoughtful websites</text>
+<text x="140" y="518" class="sans" font-size="18" fill="#57534e">and products that feel as good as they look.</text>
+<rect x="140" y="555" width="160" height="48" rx="6" fill="#1c1917"/><text x="172" y="585" class="sans" font-size="14" font-weight="600" fill="#fafaf9">See my work</text>
+<line x1="340" y1="579" x2="420" y2="579" stroke="#1c1917"/><text x="430" y="585" class="sans" font-size="14" fill="#1c1917">About me</text>
+<!-- Right image block -->
+<g filter="url(#sh)"><rect x="760" y="240" width="300" height="380" rx="8" fill="#e7e5e4"/></g>
+<rect x="780" y="260" width="260" height="260" rx="4" fill="#d6d3d1"/>
+<circle cx="910" cy="360" r="60" fill="#c7b8a3"/><circle cx="910" cy="345" r="22" fill="#a89785"/><ellipse cx="910" cy="405" rx="38" ry="28" fill="#a89785"/>
+<text x="910" y="560" class="sans" font-size="13" fill="#78716c" text-anchor="middle">Portfolio hero image area</text>
+<text x="910" y="585" class="sans" font-size="11" fill="#a8a29e" text-anchor="middle">Minimal / editorial style</text>
+<!-- Projects row -->
+<line x1="110" y1="660" x2="1090" y2="660" stroke="#e7e5e4"/>
+<text x="140" y="700" class="sans" font-size="13" font-weight="700" fill="#78716c" letter-spacing="2">SELECTED PROJECTS</text>
+<g filter="url(#sh)"><rect x="140" y="725" width="280" height="90" rx="8" fill="#ede9fe"/></g><text x="165" y="775" class="sans" font-size="16" font-weight="700" fill="#292524">Brand Identity</text><g filter="url(#sh)"><rect x="450" y="725" width="280" height="90" rx="8" fill="#fef3c7"/></g><text x="475" y="775" class="sans" font-size="16" font-weight="700" fill="#292524">E-commerce Site</text><g filter="url(#sh)"><rect x="760" y="725" width="280" height="90" rx="8" fill="#dbeafe"/></g><text x="785" y="775" class="sans" font-size="16" font-weight="700" fill="#292524">Mobile App</text>
+<text x="140" y="845" class="sans" font-size="12" fill="#a8a29e">Portfolio Website Template • Personal creator showcase</text>
+
+</svg>

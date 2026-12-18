@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#fff7ed"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/></filter></defs>
+<rect width="1200" height="900" fill="#fff7ed"/>
+<circle cx="100" cy="800" r="220" fill="#fed7aa" opacity="0.4"/><circle cx="1100" cy="100" r="200" fill="#fde68a" opacity="0.4"/>
+<text x="600" y="78" class="sans" font-size="40" font-weight="700" fill="#7c2d12" text-anchor="middle">Illustration Set</text>
+<text x="600" y="112" class="sans" font-size="16" fill="#9a3412" text-anchor="middle">Colorful flat illustrations for startup landing pages</text>
+<!-- Card 1: Team collaboration -->
+<g filter="url(#sh)"><rect x="80" y="160" width="320" height="300" rx="24" fill="#ffffff"/></g>
+<rect x="80" y="160" width="320" height="190" rx="24" fill="#ede9fe"/><rect x="80" y="310" width="320" height="40" fill="#ede9fe"/>
+<circle cx="190" cy="270" r="38" fill="#c4b5fd"/><circle cx="190" cy="258" r="14" fill="#8b5cf6"/><ellipse cx="190" cy="295" rx="24" ry="16" fill="#8b5cf6"/>
+<circle cx="290" cy="280" r="34" fill="#fbcfe8"/><circle cx="290" cy="270" r="13" fill="#ec4899"/><ellipse cx="290" cy="303" rx="22" ry="14" fill="#ec4899"/>
+<rect x="210" y="230" width="60" height="40" rx="6" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="2"/>
+<path d="M225 245 h30 M225 255 h20" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>
+<text x="240" y="390" class="sans" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">Team Collaboration</text>
+<text x="240" y="418" class="sans" font-size="13" fill="#6b7280" text-anchor="middle">People working together</text>
+<!-- Card 2: Growth -->
+<g filter="url(#sh)"><rect x="440" y="160" width="320" height="300" rx="24" fill="#ffffff"/></g>
+<rect x="440" y="160" width="320" height="190" rx="24" fill="#d1fae5"/><rect x="440" y="310" width="320" height="40" fill="#d1fae5"/>
+<rect x="490" y="270" width="36" height="70" rx="6" fill="#6ee7b7"/>
+<rect x="540" y="240" width="36" height="100" rx="6" fill="#34d399"/>
+<rect x="590" y="210" width="36" height="130" rx="6" fill="#10b981"/>
+<rect x="640" y="190" width="36" height="150" rx="6" fill="#059669"/>
+<path d="M508 255 L558 225 L608 200 L658 175" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="658" cy="175" r="8" fill="#f59e0b"/>
+<path d="M645 178 l13-10 2 16" fill="#f59e0b"/>
+<text x="600" y="390" class="sans" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">Business Growth</text>
+<text x="600" y="418" class="sans" font-size="13" fill="#6b7280" text-anchor="middle">Metrics &amp; success</text>
+<!-- Card 3: Rocket launch -->
+<g filter="url(#sh)"><rect x="800" y="160" width="320" height="300" rx="24" fill="#ffffff"/></g>
+<rect x="800" y="160" width="320" height="190" rx="24" fill="#dbeafe"/><rect x="800" y="310" width="320" height="40" fill="#dbeafe"/>
+<ellipse cx="960" cy="260" rx="34" ry="60" fill="#60a5fa"/>
+<ellipse cx="960" cy="250" rx="22" ry="42" fill="#93c5fd"/>
+<circle cx="960" cy="245" r="14" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"/>
+<path d="M926 300 l-20 35 30-15 z" fill="#f97316"/>
+<path d="M994 300 l20 35 -30-15 z" fill="#f97316"/>
+<path d="M946 315 q14 40 14 55 q0-15 14-55 z" fill="#fbbf24"/>
+<circle cx="880" cy="210" r="4" fill="#fbbf24"/><circle cx="1040" cy="200" r="3" fill="#fbbf24"/><circle cx="1020" cy="320" r="5" fill="#fbbf24"/><circle cx="890" cy="330" r="3" fill="#fbbf24"/>
+<text x="960" y="390" class="sans" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">Product Launch</text>
+<text x="960" y="418" class="sans" font-size="13" fill="#6b7280" text-anchor="middle">Startup &amp; innovation</text>
+<!-- Card 4: Creative workspace -->
+<g filter="url(#sh)"><rect x="260" y="500" width="320" height="300" rx="24" fill="#ffffff"/></g>
+<rect x="260" y="500" width="320" height="190" rx="24" fill="#fce7f3"/><rect x="260" y="650" width="320" height="40" fill="#fce7f3"/>
+<rect x="320" y="600" width="200" height="20" rx="4" fill="#f9a8d4"/>
+<rect x="360" y="560" width="120" height="80" rx="6" fill="#1f2937"/>
+<rect x="368" y="568" width="104" height="58" rx="2" fill="#fdf2f8"/>
+<circle cx="395" cy="597" r="12" fill="#f9a8d4"/><rect x="415" y="585" width="40" height="6" rx="3" fill="#fbcfe8"/><rect x="415" y="598" width="30" height="6" rx="3" fill="#fbcfe8"/>
+<rect x="500" y="590" width="30" height="50" rx="4" fill="#f472b6"/>
+<circle cx="330" cy="560" r="18" fill="#fbbf24" opacity="0.8"/>
+<text x="420" y="730" class="sans" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">Creative Workspace</text>
+<text x="420" y="758" class="sans" font-size="13" fill="#6b7280" text-anchor="middle">Design &amp; creativity</text>
+<!-- Card 5: Communication -->
+<g filter="url(#sh)"><rect x="620" y="500" width="320" height="300" rx="24" fill="#ffffff"/></g>
+<rect x="620" y="500" width="320" height="190" rx="24" fill="#cffafe"/><rect x="620" y="650" width="320" height="40" fill="#cffafe"/>
+<rect x="670" y="540" width="150" height="80" rx="16" fill="#06b6d4"/>
+<text x="700" y="575" class="sans" font-size="16" fill="#ffffff">Hello! 👋</text>
+<text x="700" y="600" class="sans" font-size="12" fill="#cffafe">Let&#39;s build something great</text>
+<path d="M700 620 l-10 20 25-20" fill="#06b6d4"/>
+<rect x="780" y="625" width="120" height="50" rx="16" fill="#ffffff" stroke="#67e8f9" stroke-width="2"/>
+<text x="800" y="655" class="sans" font-size="13" fill="#0e7490">Sounds good!</text>
+<text x="780" y="730" class="sans" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">Communication</text>
+<text x="780" y="758" class="sans" font-size="13" fill="#6b7280" text-anchor="middle">Messages &amp; connection</text>
+<text x="600" y="860" class="sans" font-size="13" fill="#9a3412" text-anchor="middle">Cohesive flat illustration pack • Startup-friendly scenes</text>
+
+</svg>

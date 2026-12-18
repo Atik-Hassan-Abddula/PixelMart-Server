@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><style>
+  .sans{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+  .mono{font-family:'Cascadia Mono',Consolas,'Courier New',monospace;}
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+</style></defs>
+<rect width="1200" height="900" fill="#18181b"/>
+
+<defs><filter id="sh" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.16"/></filter> <filter id="sh2" x="-5%" y="-8%" width="112%" height="135%"><feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.22"/></filter></defs>
+<rect width="1200" height="900" fill="#18181b"/>
+<circle cx="200" cy="200" r="260" fill="#a3e635" opacity="0.06"/><circle cx="1000" cy="750" r="280" fill="#6366f1" opacity="0.08"/>
+<text x="600" y="75" class="sans" font-size="38" font-weight="700" fill="#fafafa" text-anchor="middle">Pitch Deck Template</text>
+<text x="600" y="108" class="sans" font-size="16" fill="#a3e635" text-anchor="middle">Startup investor presentation • Modern slide layouts</text>
+<!-- Slide 1 (back) -->
+<g filter="url(#sh)"><rect x="120" y="220" width="520" height="320" rx="10" fill="#27272a" transform="rotate(-4 380 380)"/></g>
+<g transform="rotate(-4 380 380)">
+  <rect x="120" y="220" width="520" height="320" rx="10" fill="#27272a"/>
+  <rect x="150" y="250" width="200" height="10" rx="5" fill="#3f3f46"/>
+  <text x="380" y="360" class="sans" font-size="28" font-weight="700" fill="#fafafa" text-anchor="middle">The Problem</text>
+  <text x="380" y="395" class="sans" font-size="13" fill="#a1a1aa" text-anchor="middle">Clear, compelling problem statement</text>
+  <rect x="260" y="430" width="240" height="6" rx="3" fill="#3f3f46"/>
+  <rect x="290" y="450" width="180" height="6" rx="3" fill="#3f3f46"/>
+</g>
+<!-- Slide 2 (middle) -->
+<g filter="url(#sh2)"><rect x="560" y="260" width="520" height="320" rx="10" fill="#1e1b4b" transform="rotate(3 820 420)"/></g>
+<g transform="rotate(3 820 420)">
+  <rect x="560" y="260" width="520" height="320" rx="10" fill="#1e1b4b"/>
+  <text x="600" y="310" class="sans" font-size="13" fill="#a3e635" letter-spacing="2">TRACTION</text>
+  <text x="600" y="355" class="sans" font-size="30" font-weight="700" fill="#ffffff">Growth Metrics</text>
+  <rect x="620" y="460" width="38" height="60" rx="6" fill="#6366f1" opacity="0.7"/><rect x="682" y="420" width="38" height="100" rx="6" fill="#6366f1" opacity="0.7"/><rect x="744" y="435" width="38" height="85" rx="6" fill="#6366f1" opacity="0.7"/><rect x="806" y="380" width="38" height="140" rx="6" fill="#6366f1" opacity="0.7"/><rect x="868" y="400" width="38" height="120" rx="6" fill="#6366f1" opacity="0.7"/><rect x="930" y="350" width="38" height="170" rx="6" fill="#a3e635" opacity="1"/>
+  <line x1="600" y1="525" x2="1000" y2="525" stroke="#4338ca" stroke-width="1"/>
+</g>
+<!-- Slide 3 (front/center) -->
+<g filter="url(#sh2)"><rect x="340" y="350" width="520" height="330" rx="10" fill="#fafafa"/></g>
+<rect x="340" y="350" width="520" height="330" rx="10" fill="#fafafa"/>
+<rect x="340" y="350" width="520" height="8" rx="4" fill="#a3e635"/><rect x="340" y="354" width="520" height="4" fill="#a3e635"/>
+<text x="390" y="420" class="sans" font-size="13" fill="#65a30d" letter-spacing="2" font-weight="700">PITCH DECK</text>
+<text x="390" y="475" class="sans" font-size="44" font-weight="700" fill="#18181b">Your Startup</text>
+<text x="390" y="525" class="sans" font-size="44" font-weight="700" fill="#65a30d">Vision.</text>
+<text x="390" y="575" class="sans" font-size="15" fill="#52525b">A modern template for investor-ready presentations</text>
+<rect x="390" y="610" width="130" height="40" rx="8" fill="#18181b"/><text x="418" y="635" class="sans" font-size="13" font-weight="700" fill="#a3e635">Get Started</text>
+<circle cx="760" cy="540" r="90" fill="#f7fee7" stroke="#d9f99d" stroke-width="2"/>
+<text x="760" y="530" class="sans" font-size="34" font-weight="700" fill="#65a30d" text-anchor="middle">10x</text>
+<text x="760" y="555" class="sans" font-size="12" fill="#71717a" text-anchor="middle">Growth vision</text>
+<text x="600" y="820" class="sans" font-size="13" fill="#a1a1aa" text-anchor="middle">20+ slide layouts • Investor-ready • Clean typography</text>
+
+</svg>
