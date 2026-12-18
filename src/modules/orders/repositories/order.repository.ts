@@ -1,0 +1,182 @@
+import mongoose from "mongoose";
+import { Order } from "../models/order.model.js";
+import type { OrderPaymentStatus } from "../types/order-status.js";
+
+export interface OrderItemCreateData {
+  productId: string;
+  sellerId: string;
+  productNameSnapshot: string;
+  categoryId?: string | null;
+  thumbnailFileId?: string | null;
+  unitPrice: number;
+  discountPrice?: number | null;
+  effectivePrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface OrderCreateData {
+  buyerId: string;
+  items: OrderItemCreateData[];
+  subtotal: number;
+  total: number;
+  currency: string;
+  paymentStatus: OrderPaymentStatus;
+  checkoutIdempotencyKey?: string | null;
+}
+
+function isValidObjectId(id: string): boolean {
+  return mongoose.isValidObjectId(id);
+}
+
+export const orderRepository = {
+  async create(data: OrderCreateData) {
+    return Order.create({
+      buyerId: data.buyerId,
+      items: data.items,
+      subtotal: data.subtotal,
+      total: data.total,
+      currency: data.currency,
+      paymentStatus: data.paymentStatus,
+      checkoutIdempotencyKey: data.checkoutIdempotencyKey ?? null,
+      paidAt: null,
+      paymentId: null,
+    });
+  },
+
+  async findById(orderId: string) {
+    if (!isValidObjectId(orderId)) return null;
+    return Order.findById(orderId);
+  },
+
+  async findByIdAndBuyerId(orderId: string, buyerId: string) {
+    if (!isValidObjectId(orderId) || !isValidObjectId(buyerId)) return null;
+    return Order.findOne({ _id: orderId, buyerId });
+  },
+
+  async findByBuyerIdPaginated(options: {
+    buyerId: string;
+    page: number;
+    limit: number;
+    paymentStatus?: OrderPaymentStatus;
+  }) {
+    if (!isValidObjectId(options.buyerId)) {
+      return { orders: [], total: 0 };
+    }
+
+    const filter: Record<string, unknown> = { buyerId: options.buyerId };
+    if (options.paymentStatus) {
+      filter.paymentStatus = options.paymentStatus;
+    }
+
+    const skip = (options.page - 1) * options.limit;
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Order.countDocuments(filter),
+    ]);
+
+    return { orders, total };
+  },
+
+  async findByPaymentStatus(options: {
+    paymentStatus: OrderPaymentStatus;
+    page: number;
+    limit: number;
+  }) {
+    const filter = { paymentStatus: options.paymentStatus };
+    const skip = (options.page - 1) * options.limit;
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Order.countDocuments(filter),
+    ]);
+
+    return { orders, total };
+  },
+
+  async findByBuyerAndProductId(buyerId: string, productId: string) {
+    if (!isValidObjectId(buyerId) || !isValidObjectId(productId)) return null;
+    return Order.findOne({
+      buyerId,
+      "items.productId": productId,
+    }).sort({ createdAt: -1, _id: -1 });
+  },
+
+  async findPaidByBuyerAndProductId(buyerId: string, productId: string) {
+    if (!isValidObjectId(buyerId) || !isValidObjectId(productId)) return null;
+    return Order.findOne({
+      buyerId,
+      paymentStatus: "PAID",
+      "items.productId": productId,
+    }).sort({ createdAt: -1, _id: -1 });
+  },
+
+  async findByBuyerAndCheckoutIdempotencyKey(
+    buyerId: string,
+    checkoutIdempotencyKey: string
+  ) {
+    if (!isValidObjectId(buyerId) || !checkoutIdempotencyKey.trim()) return null;
+    return Order.findOne({ buyerId, checkoutIdempotencyKey });
+  },
+
+  async transitionPaymentStatus(options: {
+    orderId: string;
+    buyerId?: string;
+    expectedStatus: OrderPaymentStatus;
+    nextStatus: OrderPaymentStatus;
+    paidAt?: Date | null;
+    paymentId?: string | null;
+  }) {
+    if (!isValidObjectId(options.orderId)) return null;
+    if (options.buyerId && !isValidObjectId(options.buyerId)) return null;
+    if (options.paymentId && !isValidObjectId(options.paymentId)) return null;
+
+    const filter: Record<string, unknown> = {
+      _id: options.orderId,
+      paymentStatus: options.expectedStatus,
+    };
+    if (options.buyerId) {
+      filter.buyerId = options.buyerId;
+    }
+
+    const update: Record<string, unknown> = {
+      paymentStatus: options.nextStatus,
+    };
+
+    if (options.paidAt !== undefined) {
+      update.paidAt = options.paidAt;
+    }
+    if (options.paymentId !== undefined) {
+      update.paymentId = options.paymentId;
+    }
+
+    return Order.findOneAndUpdate(
+      filter,
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+  },
+
+  async linkPayment(options: {
+    orderId: string;
+    buyerId?: string;
+    paymentId: string;
+    expectedPaymentStatus?: OrderPaymentStatus;
+  }) {
+    if (!isValidObjectId(options.orderId) || !isValidObjectId(options.paymentId)) {
+      return null;
+    }
+    if (options.buyerId && !isValidObjectId(options.buyerId)) return null;
+
+    const filter: Record<string, unknown> = { _id: options.orderId };
+    if (options.buyerId) filter.buyerId = options.buyerId;
+    if (options.expectedPaymentStatus) {
+      filter.paymentStatus = options.expectedPaymentStatus;
+    }
+
+    return Order.findOneAndUpdate(
+      filter,
+      { $set: { paymentId: options.paymentId } },
+      { new: true, runValidators: true }
+    );
+  },
+};
