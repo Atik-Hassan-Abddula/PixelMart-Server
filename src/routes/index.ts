@@ -7,6 +7,7 @@ import sellerApplicationRoutes from "../modules/seller-applications/routes/selle
 import categoryRoutes from "../modules/categories/routes/category.route.js";
 import sellerProductRoutes from "../modules/products/routes/seller-product.route.js";
 import adminProductRoutes from "../modules/products/routes/admin-product.route.js";
+import publicProductRoutes from "../modules/products/routes/public-product.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
@@ -15,6 +16,7 @@ router.use("/seller-applications", sellerApplicationRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/seller/products", sellerProductRoutes);
 router.use("/admin/products", adminProductRoutes);
+router.use("/products", publicProductRoutes);
 router.get("/health", (_req, res) => {
   return sendResponse(res, 200, {
     success: true,

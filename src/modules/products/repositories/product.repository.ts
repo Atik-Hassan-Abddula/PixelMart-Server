@@ -102,6 +102,14 @@ export const productRepository = {
     return { products, total };
   },
 
+  async findPublicById(productId: string) {
+    return Product.findOne({ _id: productId, status: "APPROVED" }).lean();
+  },
+
+  async aggregatePublicProducts(pipeline: unknown[]) {
+    return Product.aggregate(pipeline as never[]);
+  },
+
   async save(product: {
     save: () => Promise<unknown>;
     validate: () => Promise<void>;
