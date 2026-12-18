@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import {
   REVIEW_COMMENT_MAX_LENGTH,
   REVIEW_RATING_MAX,
@@ -71,3 +71,39 @@ export const reviewIdParamSchema = z
   .strict();
 
 export type ReviewIdParams = z.infer<typeof reviewIdParamSchema>;
+
+export const productReviewParamSchema = z
+  .object({
+    productId: objectIdSchema,
+  })
+  .strict();
+
+const positiveInt = z.coerce.number().int().positive();
+
+export const reviewListQuerySchema = z
+  .object({
+    page: positiveInt.max(10000).default(1),
+    limit: positiveInt.max(100).default(10),
+  })
+  .strict();
+
+export type ReviewListQuery = z.infer<typeof reviewListQuerySchema>;
+
+export const adminReviewListQuerySchema = z
+  .object({
+    page: positiveInt.max(10000).default(1),
+    limit: positiveInt.max(100).default(10),
+    productId: objectIdSchema.optional(),
+    visibilityStatus: z.enum(["VISIBLE", "HIDDEN"]).optional(),
+  })
+  .strict();
+
+export type AdminReviewListQuery = z.infer<typeof adminReviewListQuerySchema>;
+
+export const reviewVisibilitySchema = z
+  .object({
+    visibilityStatus: z.enum(["VISIBLE", "HIDDEN"]),
+  })
+  .strict();
+
+export type ReviewVisibilityInput = z.infer<typeof reviewVisibilitySchema>;

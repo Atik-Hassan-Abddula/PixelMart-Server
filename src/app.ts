@@ -4,6 +4,7 @@ import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
 import { getAuth } from "./config/auth.js";
 import apiRoutes from "./routes/index.js";
+import stripeWebhookRoutes from "./modules/payments/routes/stripe-webhook.route.js";
 import { notFoundHandler } from "./middlewares/not-found.js";
 import { globalErrorHandler } from "./middlewares/global-error.js";
 
@@ -15,6 +16,10 @@ app.use(
     credentials: true,
   })
 );
+
+// Stripe webhook needs the original raw body for signature verification.
+// Mount only this route before JSON parsing.
+app.use("/api/webhooks", stripeWebhookRoutes);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));

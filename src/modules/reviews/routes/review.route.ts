@@ -1,0 +1,29 @@
+﻿import { Router } from "express";
+import { betterAuthSessionMiddleware } from "../../../middlewares/better-auth-session.js";
+import { authorizeRoles } from "../../../middlewares/authorize.js";
+import {
+  createReviewController,
+  deleteMyReviewController,
+  listAdminReviewsController,
+  listMyReviewsController,
+  listProductReviewsController,
+  setReviewVisibilityController,
+  updateMyReviewController,
+} from "../controllers/review.controller.js";
+
+const router = Router();
+
+// Public: visible reviews for an approved product
+router.get("/product/:productId", listProductReviewsController);
+
+// Buyer
+router.post("/product/:productId", betterAuthSessionMiddleware, authorizeRoles("BUYER"), createReviewController);
+router.get("/me", betterAuthSessionMiddleware, authorizeRoles("BUYER"), listMyReviewsController);
+router.patch("/:id", betterAuthSessionMiddleware, authorizeRoles("BUYER"), updateMyReviewController);
+router.delete("/:id", betterAuthSessionMiddleware, authorizeRoles("BUYER"), deleteMyReviewController);
+
+// Admin moderation
+router.get("/admin", betterAuthSessionMiddleware, authorizeRoles("ADMIN"), listAdminReviewsController);
+router.patch("/:id/visibility", betterAuthSessionMiddleware, authorizeRoles("ADMIN"), setReviewVisibilityController);
+
+export default router;

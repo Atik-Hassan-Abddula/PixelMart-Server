@@ -126,6 +126,36 @@ export const reviewRepository = {
       .lean();
   },
 
+  async findAdminPaginated(options: {
+    page: number;
+    limit: number;
+    productId?: string;
+    visibilityStatus?: ReviewVisibilityStatus;
+  }) {
+    const filter: Record<string, unknown> = {};
+    if (options.productId && isValidObjectId(options.productId)) {
+      filter.productId = options.productId;
+    }
+    if (options.visibilityStatus) {
+      filter.visibilityStatus = options.visibilityStatus;
+    }
+    const skip = (options.page - 1) * options.limit;
+    const [reviews, total] = await Promise.all([
+      Review.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Review.countDocuments(filter),
+    ]);
+    return { reviews, total };
+  },
+
+  async updateVisibilityById(reviewId: string, visibilityStatus: ReviewVisibilityStatus) {
+    if (!isValidObjectId(reviewId)) return null;
+    return Review.findByIdAndUpdate(
+      reviewId,
+      { $set: { visibilityStatus } },
+      { new: true, runValidators: true }
+    );
+  },
+
   async aggregateRatingSummaryByProductIds(productIds: string[]) {
     const validIds = productIds.filter((id) => isValidObjectId(id));
     if (validIds.length === 0) return [];

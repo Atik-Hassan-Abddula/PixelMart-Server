@@ -85,3 +85,19 @@ export function getStripeCheckoutUrls(): { successUrl: string; cancelUrl: string
 
   return { successUrl, cancelUrl };
 }
+
+export function getStripeWebhookSecret(): string {
+  const secret = env.STRIPE_WEBHOOK_SECRET.trim();
+
+  if (!secret) {
+    throw createConfigError("Payment webhook service is not configured.");
+  }
+
+  // Stripe webhook secrets are endpoint secrets; reject obviously invalid live markers if present.
+  // (Stripe webhook secrets typically start with whsec_.)
+  if (!secret.startsWith("whsec_")) {
+    throw createConfigError("Payment webhook service configuration is invalid.");
+  }
+
+  return secret;
+}

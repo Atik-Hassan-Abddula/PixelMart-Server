@@ -9,6 +9,9 @@ import sellerProductRoutes from "../modules/products/routes/seller-product.route
 import adminProductRoutes from "../modules/products/routes/admin-product.route.js";
 import publicProductRoutes from "../modules/products/routes/public-product.route.js";
 import paymentRoutes from "../modules/payments/routes/payment.route.js";
+import buyerOrderRoutes from "../modules/orders/routes/buyer-order.route.js";
+import reviewRoutes from "../modules/reviews/routes/review.route.js";
+import dashboardRoutes from "../modules/dashboard/routes/dashboard.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
@@ -19,6 +22,9 @@ router.use("/seller/products", sellerProductRoutes);
 router.use("/admin/products", adminProductRoutes);
 router.use("/products", publicProductRoutes);
 router.use("/payments", paymentRoutes);
+router.use("/buyer/orders", buyerOrderRoutes);
+router.use("/reviews", reviewRoutes);
+router.use("/dashboard", dashboardRoutes);
 router.get("/health", (_req, res) => {
   return sendResponse(res, 200, {
     success: true,

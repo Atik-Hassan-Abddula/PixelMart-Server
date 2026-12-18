@@ -38,4 +38,5 @@ export const env = {
     process.env.STRIPE_CHECKOUT_SUCCESS_URL ?? "",
   STRIPE_CHECKOUT_CANCEL_URL:
     process.env.STRIPE_CHECKOUT_CANCEL_URL ?? "",
+  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET ?? "",
 };

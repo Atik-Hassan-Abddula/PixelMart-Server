@@ -261,6 +261,7 @@ orderSchema.pre("validate", function () {
 orderSchema.index({ buyerId: 1, createdAt: -1 }, { name: "orders_buyer_createdAt" });
 orderSchema.index({ paymentStatus: 1, createdAt: -1 }, { name: "orders_paymentStatus_createdAt" });
 orderSchema.index({ "items.productId": 1, paymentStatus: 1 }, { name: "orders_items_product_paymentStatus" });
+orderSchema.index({ "items.sellerId": 1, paymentStatus: 1 }, { name: "orders_items_seller_paymentStatus" });
 orderSchema.index({ "items.sellerId": 1, createdAt: -1 }, { name: "orders_items_seller_createdAt" });
 orderSchema.index(
   { buyerId: 1, checkoutIdempotencyKey: 1 },
