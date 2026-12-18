@@ -16,4 +16,22 @@ export const userRepository = {
   async findUserById(userId: string) {
     return User.findById(userId);
   },
+
+  async findUsersByIds(userIds: string[]) {
+    if (userIds.length === 0) {
+      return [];
+    }
+
+    return User.find({ _id: { $in: userIds } })
+      .select("_id name email")
+      .lean();
+  },
+
+  async promoteBuyerToSeller(userId: string) {
+    return User.findOneAndUpdate(
+      { _id: userId, role: { $in: ["BUYER", "USER"] } },
+      { $set: { role: "SELLER" } },
+      { new: true }
+    );
+  },
 };
