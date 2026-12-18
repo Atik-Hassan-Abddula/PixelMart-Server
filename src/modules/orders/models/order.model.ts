@@ -50,6 +50,13 @@ const orderItemSchema = new Schema(
       required: false,
     },
 
+    // Trusted purchased digital file reference (immutable snapshot for download entitlement).
+    digitalFileId: {
+      type: Schema.Types.ObjectId,
+      required: false,
+      default: null,
+    },
+
     unitPrice: {
       type: Number,
       required: true,

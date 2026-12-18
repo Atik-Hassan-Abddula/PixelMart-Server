@@ -12,6 +12,7 @@ interface ApprovedProduct {
   name: string;
   categoryId: { toString(): string };
   thumbnailFileId?: { toString(): string } | null;
+  digitalFileId: { toString(): string };
   regularPrice: number;
   discountPrice?: number | null;
   sellerId: { toString(): string };
@@ -187,12 +188,17 @@ export async function createStripeCheckoutSession(
     const lineTotal = effectivePrice * item.quantity;
     toMinorUnits(lineTotal, configuredCurrency); // validates amount constraints
 
+    if (!product.digitalFileId) {
+      throw createHttpError("Product digital file is unavailable for checkout.", 400);
+    }
+
     return {
       productId: product._id.toString(),
       sellerId: product.sellerId.toString(),
       productNameSnapshot: product.name,
       categoryId: product.categoryId?.toString() ?? null,
       thumbnailFileId: product.thumbnailFileId?.toString() ?? null,
+      digitalFileId: product.digitalFileId.toString(),
       unitPrice: product.regularPrice,
       discountPrice: product.discountPrice ?? null,
       effectivePrice,

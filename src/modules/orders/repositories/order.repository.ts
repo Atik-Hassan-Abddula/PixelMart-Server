@@ -8,6 +8,7 @@ export interface OrderItemCreateData {
   productNameSnapshot: string;
   categoryId?: string | null;
   thumbnailFileId?: string | null;
+  digitalFileId?: string | null;
   unitPrice: number;
   discountPrice?: number | null;
   effectivePrice: number;
@@ -178,5 +179,25 @@ export const orderRepository = {
       { $set: { paymentId: options.paymentId } },
       { new: true, runValidators: true }
     );
+  },
+
+  async findOrdersReferencingStorageIds(
+    storageIds: string[],
+    paymentStatuses: OrderPaymentStatus[] = ["PENDING_PAYMENT", "PAID"]
+  ) {
+    const validIds = storageIds.filter((id) => isValidObjectId(id));
+    if (validIds.length === 0) {
+      return [];
+    }
+
+    return Order.find({
+      paymentStatus: { $in: paymentStatuses },
+      $or: [
+        { "items.digitalFileId": { $in: validIds } },
+        { "items.thumbnailFileId": { $in: validIds } },
+      ],
+    })
+      .select("_id items.digitalFileId items.thumbnailFileId paymentStatus")
+      .lean();
   },
 };

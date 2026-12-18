@@ -5,6 +5,7 @@ import {
   verifyProductStorageReferences,
 } from "./product-storage.service.js";
 import { deleteObject } from "../../../services/storage/storage.service.js";
+import { orderRepository } from "../../orders/repositories/order.repository.js";
 import {
   getSellerProductUpdateReset,
   type ProductStatus,
@@ -302,15 +303,30 @@ export async function deleteSellerProduct(
     ...new Set(getAllProductStorageIds(product).map((id) => id.toLowerCase())),
   ];
 
-  const referencingProducts = await productRepository.findReferencesToStorageIds(
-    storageIds,
-    validProductId
-  );
+  const [referencingProducts, referencingOrders] = await Promise.all([
+    productRepository.findReferencesToStorageIds(storageIds, validProductId),
+    orderRepository.findOrdersReferencingStorageIds(storageIds, [
+      "PENDING_PAYMENT",
+      "PAID",
+    ]),
+  ]);
 
   const referencedByOther = new Set<string>();
   for (const other of referencingProducts) {
     for (const id of getAllProductStorageIds(other as never)) {
       referencedByOther.add(id.toLowerCase());
+    }
+  }
+
+  // Preserve files referenced by pending/paid order snapshots (checkout + purchases).
+  for (const order of referencingOrders as Array<{
+    items?: Array<{ digitalFileId?: unknown; thumbnailFileId?: unknown }>;
+  }>) {
+    for (const item of order.items ?? []) {
+      const refs = [item.digitalFileId, item.thumbnailFileId];
+      for (const ref of refs) {
+        if (ref) referencedByOther.add(String(ref).toLowerCase());
+      }
     }
   }
 
