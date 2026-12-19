@@ -11,7 +11,6 @@ function toOrderDto(order: any) {
     buyerId: order.buyerId?.toString?.() ?? String(order.buyerId),
     items: (order.items ?? []).map((item: any) => ({
       productId: item.productId?.toString?.() ?? String(item.productId),
-      sellerId: item.sellerId?.toString?.() ?? String(item.sellerId),
       productNameSnapshot: item.productNameSnapshot,
       categoryId: item.categoryId ? String(item.categoryId) : null,
       unitPrice: item.unitPrice,

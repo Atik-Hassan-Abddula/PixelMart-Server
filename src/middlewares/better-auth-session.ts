@@ -4,6 +4,9 @@ import { fromNodeHeaders } from "better-auth/node";
 import { getAuth } from "../config/auth.js";
 import { userRepository } from "../modules/users/repositories/user.repository.js";
 import { isStoredUserRole, normalizeUserRole } from "../modules/users/types/roles.js";
+import { getBlockedAccountResponse } from "./active-user.js";
+
+export { getBlockedAccountResponse };
 
 export const betterAuthSessionMiddleware: RequestHandler = async (
   req,
@@ -44,10 +47,11 @@ export const betterAuthSessionMiddleware: RequestHandler = async (
       });
     }
 
-    if (user.status !== "ACTIVE") {
-      return res.status(403).json({
+    const blocked = getBlockedAccountResponse(user.status);
+    if (blocked) {
+      return res.status(blocked.statusCode).json({
         success: false,
-        message: "Your account is blocked.",
+        message: blocked.message,
       });
     }
 
