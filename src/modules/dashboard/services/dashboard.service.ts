@@ -5,12 +5,28 @@ import { Order } from "../../orders/models/order.model.js";
 import { Review } from "../../reviews/models/review.model.js";
 import { Category } from "../../categories/models/category.model.js";
 
+export const PLATFORM_COMMISSION_RATE = 0.10;
+export const SELLER_EARNING_RATE = 0.90;
+
 function createHttpError(message: string, statusCode: number) {
   return Object.assign(new Error(message), { statusCode });
 }
 function oid(id: string) { return new mongoose.Types.ObjectId(id); }
 function monthExpr(dateField: string) {
   return { year: { $year: `$${dateField}` }, month: { $month: `$${dateField}` } };
+}
+
+export function roundMoney(value: number): number {
+  return Number(value.toFixed(2));
+}
+
+export function calculateSellerMoney(grossSales: number) {
+  const gross = Number.isFinite(grossSales) ? grossSales : 0;
+  return {
+    grossSales: roundMoney(gross),
+    platformCommission: roundMoney(gross * PLATFORM_COMMISSION_RATE),
+    netEarnings: roundMoney(gross * SELLER_EARNING_RATE),
+  };
 }
 
 export async function getAdminDashboard() {
@@ -175,8 +191,7 @@ export async function getSellerDashboard(sellerId: string) {
   const productMap = new Map(productCounts.map((r: any) => [r._id, r.count]));
   const grossSales = salesAgg[0]?.grossSales ?? 0;
   const unitsSold = salesAgg[0]?.unitsSold ?? 0;
-  const platformCommission = Number((grossSales * 0.10).toFixed(2));
-  const estimatedSellerEarnings = Number((grossSales * 0.90).toFixed(2));
+  const money = calculateSellerMoney(grossSales);
 
   return {
     totals: {
@@ -186,17 +201,20 @@ export async function getSellerDashboard(sellerId: string) {
       rejectedProducts: productMap.get("REJECTED") ?? 0,
       archivedProducts: productMap.get("ARCHIVED") ?? 0,
       totalSoldUnits: unitsSold,
-      grossSales,
-      platformCommission,
-      estimatedSellerEarnings,
+      grossSales: money.grossSales,
+      platformCommission: money.platformCommission,
+      estimatedSellerEarnings: money.netEarnings,
       averageProductRating: typeof ratingAgg.averageRating === "number" ? Number(ratingAgg.averageRating.toFixed(2)) : null,
       reviewCount: ratingAgg.reviewCount,
       currency: "USD",
-      commissionRate: 0.10,
-      sellerEarningRate: 0.90,
+      commissionRate: PLATFORM_COMMISSION_RATE,
+      sellerEarningRate: SELLER_EARNING_RATE,
     },
     charts: {
-      monthlySales: monthly.map((r: any) => ({ year: r._id.year, month: r._id.month, label: `${r._id.year}-${String(r._id.month).padStart(2, "0")}`, unitsSold: r.sales, grossSales: r.grossSales, platformCommission: Number((r.grossSales * 0.10).toFixed(2)), estimatedSellerEarnings: Number((r.grossSales * 0.90).toFixed(2)) })),
+      monthlySales: monthly.map((r: any) => {
+        const m = calculateSellerMoney(r.grossSales);
+        return { year: r._id.year, month: r._id.month, label: `${r._id.year}-${String(r._id.month).padStart(2, "0")}`, unitsSold: r.sales, grossSales: m.grossSales, platformCommission: m.platformCommission, estimatedSellerEarnings: m.netEarnings };
+      }),
     },
     bestSellingProducts: bestSelling,
     recentOrders: recentOrders.map((o: any) => ({ id: String(o._id), buyerId: String(o.buyerId), currency: o.currency, paymentStatus: o.paymentStatus, paidAt: o.paidAt ?? null, createdAt: o.createdAt ?? null, sellerGrossTotal: o.sellerGrossTotal ?? 0, sellerUnits: o.sellerUnits ?? 0 })),

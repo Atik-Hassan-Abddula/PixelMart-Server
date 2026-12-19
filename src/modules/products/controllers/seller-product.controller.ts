@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import mongoose from "mongoose";
 import { sendResponse } from "../../../utils/api-response.js";
 import {
+  archiveSellerProduct,
   createSellerProduct,
   deleteSellerProduct,
   getSellerProduct,
@@ -137,6 +138,39 @@ export const updateSellerProductController: RequestHandler = async (
     return sendResponse(res, 200, {
       success: true,
       message: "Product updated successfully and submitted for review.",
+      data: product,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const archiveSellerProductController: RequestHandler = async (
+  req,
+  res,
+  next
+) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+    }
+
+    const productId = getValidProductId(req.params.id);
+    if (!productId) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product ID.",
+      });
+    }
+
+    const product = await archiveSellerProduct(req.user.id, productId);
+
+    return sendResponse(res, 200, {
+      success: true,
+      message: "Product archived successfully.",
       data: product,
     });
   } catch (error) {

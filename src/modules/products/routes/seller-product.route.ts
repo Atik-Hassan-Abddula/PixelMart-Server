@@ -7,6 +7,7 @@ import {
   updateProductSchema,
 } from "../validations/product.validation.js";
 import {
+  archiveSellerProductController,
   createSellerProductController,
   deleteSellerProductController,
   getSellerProductController,
@@ -27,6 +28,7 @@ router.patch(
   validateRequest(updateProductSchema),
   updateSellerProductController
 );
+router.patch("/:id/archive", archiveSellerProductController);
 router.delete("/:id", deleteSellerProductController);
 
 export default router;

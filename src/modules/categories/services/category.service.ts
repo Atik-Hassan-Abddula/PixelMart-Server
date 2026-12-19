@@ -119,6 +119,11 @@ export async function listCategories(): Promise<CategoryDto[]> {
   return categories.map((category) => toCategoryDto(category));
 }
 
+export async function listActiveCategories(): Promise<CategoryDto[]> {
+  const categories = await categoryRepository.findAllActive();
+  return categories.map((category) => toCategoryDto(category));
+}
+
 export async function updateCategory(
   categoryId: string,
   input: UpdateCategoryInput

@@ -215,4 +215,73 @@ export const orderRepository = {
     ]);
     return { orders, total };
   },
+
+  async findSellerOrdersPaginated(options: {
+    sellerId: string;
+    page: number;
+    limit: number;
+    paymentStatus?: OrderPaymentStatus | undefined;
+    from?: Date | undefined;
+    to?: Date | undefined;
+  }) {
+    if (!isValidObjectId(options.sellerId)) return { orders: [], total: 0 };
+    const sellerObjectId = new mongoose.Types.ObjectId(options.sellerId);
+    const filter: Record<string, unknown> = { "items.sellerId": sellerObjectId };
+    if (options.paymentStatus) filter.paymentStatus = options.paymentStatus;
+    if (options.from || options.to) {
+      const createdAt: Record<string, Date> = {};
+      if (options.from) createdAt.$gte = options.from;
+      if (options.to) createdAt.$lte = options.to;
+      filter.createdAt = createdAt;
+    }
+    const skip = (options.page - 1) * options.limit;
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Order.countDocuments(filter),
+    ]);
+    return { orders, total };
+  },
+
+  async aggregateSellerSales(options: {
+    sellerId: string;
+    paymentStatus: OrderPaymentStatus;
+    from?: Date | undefined;
+    to?: Date | undefined;
+  }) {
+    if (!isValidObjectId(options.sellerId)) return { grossSales: 0, unitsSold: 0, orderCount: 0 };
+    const sellerObjectId = new mongoose.Types.ObjectId(options.sellerId);
+    const match: Record<string, unknown> = { paymentStatus: options.paymentStatus, "items.sellerId": sellerObjectId };
+    const dateField = options.paymentStatus === "PAID" ? "paidAt" : "createdAt";
+    if (options.from || options.to) {
+      const range: Record<string, Date> = {};
+      if (options.from) range.$gte = options.from;
+      if (options.to) range.$lte = options.to;
+      match[dateField] = range;
+    }
+    const rows = await Order.aggregate([
+      { $match: match },
+      { $unwind: "$items" },
+      { $match: { "items.sellerId": sellerObjectId } },
+      {
+        $group: {
+          _id: "$_id",
+          orderGross: { $sum: "$items.lineTotal" },
+          orderUnits: { $sum: "$items.quantity" },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          grossSales: { $sum: "$orderGross" },
+          unitsSold: { $sum: "$orderUnits" },
+          orderCount: { $sum: 1 },
+        },
+      },
+    ]);
+    return {
+      grossSales: rows[0]?.grossSales ?? 0,
+      unitsSold: rows[0]?.unitsSold ?? 0,
+      orderCount: rows[0]?.orderCount ?? 0,
+    };
+  },
 };

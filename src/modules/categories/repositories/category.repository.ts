@@ -27,6 +27,10 @@ export const categoryRepository = {
     return Category.find().sort({ createdAt: -1, _id: -1 }).lean();
   },
 
+  async findAllActive() {
+    return Category.find({ isActive: true }).sort({ name: 1, _id: 1 }).lean();
+  },
+
   async updateById(
     categoryId: string,
     data: Partial<{ name: string; slug: string; isActive: boolean }>

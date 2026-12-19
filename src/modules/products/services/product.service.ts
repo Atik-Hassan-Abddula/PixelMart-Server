@@ -285,6 +285,36 @@ export async function updateSellerProduct(
   return toSellerProductDto(saved);
 }
 
+export async function archiveSellerProduct(
+  sellerId: string,
+  productId: string
+): Promise<SellerProductDto> {
+  const validProductId = getValidProductId(productId);
+  const product = await productRepository.findByIdForSeller(validProductId, sellerId);
+
+  if (!product) {
+    throw createHttpError("Product not found.", 404);
+  }
+
+  if (product.status === "ARCHIVED") {
+    throw createHttpError("Product is already archived.", 409);
+  }
+
+  if (
+    product.status !== "PENDING" &&
+    product.status !== "APPROVED" &&
+    product.status !== "REJECTED"
+  ) {
+    throw createHttpError("Product cannot be archived in its current state.", 409);
+  }
+
+  product.status = "ARCHIVED";
+  product.rejectionReason = null as never;
+  await product.validate();
+  const saved = (await product.save()) as unknown as ProductRecord;
+  return toSellerProductDto(saved);
+}
+
 export async function deleteSellerProduct(
   sellerId: string,
   productId: string
