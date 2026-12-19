@@ -51,4 +51,31 @@ export const userRepository = {
       { new: true }
     );
   },
+
+  async findAdminPaginated(options: {
+    page: number;
+    limit: number;
+    search?: string | undefined;
+    role?: string | undefined;
+    status?: string | undefined;
+  }) {
+    const filter: Record<string, unknown> = {};
+    if (options.role) filter.role = options.role;
+    if (options.status) filter.status = options.status;
+    const search = options.search?.trim();
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), "i");
+      filter.$or = [{ name: regex }, { email: regex }];
+    }
+    const skip = (options.page - 1) * options.limit;
+    const [users, total] = await Promise.all([
+      User.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).select("_id name email role status createdAt").lean(),
+      User.countDocuments(filter),
+    ]);
+    return { users, total };
+  },
+
+  async updateStatusById(userId: string, status: "ACTIVE" | "BLOCKED") {
+    return User.findByIdAndUpdate(userId, { $set: { status } }, { new: true }).select("_id name email role status createdAt");
+  },
 };

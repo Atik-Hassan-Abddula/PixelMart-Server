@@ -200,4 +200,19 @@ export const orderRepository = {
       .select("_id items.digitalFileId items.thumbnailFileId paymentStatus")
       .lean();
   },
+
+  async findAdminPaginated(options: {
+    page: number;
+    limit: number;
+    paymentStatus?: OrderPaymentStatus | undefined;
+  }) {
+    const filter: Record<string, unknown> = {};
+    if (options.paymentStatus) filter.paymentStatus = options.paymentStatus;
+    const skip = (options.page - 1) * options.limit;
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Order.countDocuments(filter),
+    ]);
+    return { orders, total };
+  },
 };

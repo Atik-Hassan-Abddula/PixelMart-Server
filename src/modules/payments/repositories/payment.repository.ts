@@ -63,6 +63,21 @@ export const paymentRepository = {
     return Payment.findOne({ provider, stripeCheckoutSessionId });
   },
 
+  async findByStripeCheckoutSessionIdForBuyer(options: {
+    stripeCheckoutSessionId: string;
+    buyerId: string;
+    provider?: PaymentProvider;
+  }) {
+    const provider = options.provider ?? "STRIPE";
+    if (!options.stripeCheckoutSessionId.trim()) return null;
+    if (!isValidObjectId(options.buyerId)) return null;
+    return Payment.findOne({
+      provider,
+      stripeCheckoutSessionId: options.stripeCheckoutSessionId.trim(),
+      buyerId: options.buyerId,
+    });
+  },
+
   async findByStripePaymentIntentId(
     stripePaymentIntentId: string,
     provider: PaymentProvider = "STRIPE"
@@ -178,5 +193,16 @@ export const paymentRepository = {
       { $set: update },
       { new: true, runValidators: true }
     );
+  },
+
+  async findAdminPaginated(options: { page: number; limit: number; status?: PaymentStatus | undefined }) {
+    const filter: Record<string, unknown> = {};
+    if (options.status) filter.status = options.status;
+    const skip = (options.page - 1) * options.limit;
+    const [payments, total] = await Promise.all([
+      Payment.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Payment.countDocuments(filter),
+    ]);
+    return { payments, total };
   },
 };

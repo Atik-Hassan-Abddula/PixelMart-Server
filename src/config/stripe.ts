@@ -7,23 +7,28 @@ function createConfigError(message: string): Error & { statusCode: number } {
   return Object.assign(new Error(message), { statusCode: 503 });
 }
 
-function getRequiredStripeSecretKey(): string {
-  const key = env.STRIPE_SECRET_KEY.trim();
+export function validateStripeSecretKey(rawKey: string): string {
+  const key = rawKey.trim();
 
   if (!key) {
     throw createConfigError("Payment service is not configured.");
   }
 
-  // Test mode only. Never allow live secret keys in this phase.
-  if (key.startsWith("sk_live_")) {
+  // Test mode only. Never allow live secret keys.
+  if (key.startsWith("sk_live_") || key.startsWith("rk_live_")) {
     throw createConfigError("Payment service configuration is invalid.");
   }
 
-  if (!key.startsWith("sk_test_")) {
-    throw createConfigError("Payment service configuration is invalid.");
+  // Allow Stripe standard test secret keys and restricted test keys.
+  if (key.startsWith("sk_test_") || key.startsWith("rk_test_")) {
+    return key;
   }
 
-  return key;
+  throw createConfigError("Payment service configuration is invalid.");
+}
+
+function getRequiredStripeSecretKey(): string {
+  return validateStripeSecretKey(env.STRIPE_SECRET_KEY);
 }
 
 export function getStripeClient(): Stripe {

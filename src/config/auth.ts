@@ -7,6 +7,10 @@ import { getMongoDb } from "./db.js";
 const BCRYPT_SALT_ROUNDS = 12;
 
 function createAuth() {
+  const googleOAuthEnabled =
+    env.GOOGLE_CLIENT_ID.trim().length > 0 &&
+    env.GOOGLE_CLIENT_SECRET.trim().length > 0;
+
   return betterAuth({
     appName: "PixelMart",
     baseURL: env.BETTER_AUTH_URL,
@@ -27,6 +31,34 @@ function createAuth() {
         },
         verify: async ({ hash, password }) => {
           return bcrypt.compare(password, hash);
+        },
+      },
+    },
+    ...(googleOAuthEnabled
+      ? {
+          socialProviders: {
+            google: {
+              clientId: env.GOOGLE_CLIENT_ID.trim(),
+              clientSecret: env.GOOGLE_CLIENT_SECRET.trim(),
+            },
+          },
+        }
+      : {}),
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            // Defense in depth: public sign-up (email/password or social OAuth)
+            // must never create privileged or blocked accounts. Role/status are
+            // controlled by backend policy, not by client input or provider profile data.
+            return {
+              data: {
+                ...user,
+                role: "BUYER",
+                status: "ACTIVE",
+              },
+            };
+          },
         },
       },
     },

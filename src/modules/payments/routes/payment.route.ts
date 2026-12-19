@@ -3,7 +3,10 @@ import { betterAuthSessionMiddleware } from "../../../middlewares/better-auth-se
 import { authorizeRoles } from "../../../middlewares/authorize.js";
 import { validateRequest } from "../../../middlewares/validate-request.js";
 import { createCheckoutSchema } from "../validations/payment.validation.js";
-import { createCheckoutSessionController } from "../controllers/payment.controller.js";
+import {
+  createCheckoutSessionController,
+  getCheckoutSessionVerificationController,
+} from "../controllers/payment.controller.js";
 
 const router = Router();
 
@@ -15,5 +18,7 @@ router.post(
   validateRequest(createCheckoutSchema),
   createCheckoutSessionController
 );
+
+router.get("/checkout/session", getCheckoutSessionVerificationController);
 
 export default router;

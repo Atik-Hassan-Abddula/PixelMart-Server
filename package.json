@@ -4,10 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "dev": "tsx watch src/server.ts",
+    "dev:test": "node --input-type=module -e \"import{spawn}from'node:child_process';const c=spawn(process.execPath,['node_modules/tsx/dist/cli.mjs','watch','src/server.ts'],{stdio:'inherit',env:{...process.env,PIXELMART_DB_MODE:'test'}});c.on('exit',(code)=>process.exit(code??1));\"",
+    "seed:test": "node --input-type=module -e \"import{spawn}from'node:child_process';const c=spawn(process.execPath,['node_modules/tsx/dist/cli.mjs','src/scripts/seed-pixelmart-test.ts'],{stdio:'inherit',env:{...process.env,PIXELMART_DB_MODE:'test'}});c.on('exit',(code)=>process.exit(code??1));\"",
+    "bootstrap:admin": "tsx src/scripts/bootstrap-admin.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "start:test": "node --input-type=module -e \"import{spawn}from'node:child_process';const c=spawn(process.execPath,['dist/server.js'],{stdio:'inherit',env:{...process.env,PIXELMART_DB_MODE:'test'}});c.on('exit',(code)=>process.exit(code??1));\"",
     "typecheck": "tsc --noEmit",
     "storage:verify": "tsx src/scripts/verify-gridfs-storage.ts"
   },

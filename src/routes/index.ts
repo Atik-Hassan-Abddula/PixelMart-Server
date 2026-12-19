@@ -10,9 +10,11 @@ import adminProductRoutes from "../modules/products/routes/admin-product.route.j
 import publicProductRoutes from "../modules/products/routes/public-product.route.js";
 import paymentRoutes from "../modules/payments/routes/payment.route.js";
 import buyerOrderRoutes from "../modules/orders/routes/buyer-order.route.js";
+import adminOrderRoutes from "../modules/orders/routes/admin-order.route.js";
 import reviewRoutes from "../modules/reviews/routes/review.route.js";
 import dashboardRoutes from "../modules/dashboard/routes/dashboard.route.js";
 import publicHomeRoutes from "../modules/public-home/routes/public-home.route.js";
+import adminPaymentRoutes from "../modules/payments/routes/admin-payment.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
@@ -23,7 +25,9 @@ router.use("/seller/products", sellerProductRoutes);
 router.use("/admin/products", adminProductRoutes);
 router.use("/products", publicProductRoutes);
 router.use("/payments", paymentRoutes);
+router.use("/admin/payments", adminPaymentRoutes);
 router.use("/buyer/orders", buyerOrderRoutes);
+router.use("/admin/orders", adminOrderRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/public", publicHomeRoutes);

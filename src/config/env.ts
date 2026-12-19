@@ -25,7 +25,12 @@ export const env = {
       ? parsedPort
       : 5000,
   CLIENT_URL: process.env.CLIENT_URL ?? "http://localhost:3000",
+  // Database mode is explicit and separate from NODE_ENV.
+  // normal => use MONGODB_URI (existing behavior)
+  // test   => use MONGODB_URI_TEST (must target pixelmart_test only)
+  PIXELMART_DB_MODE: process.env.PIXELMART_DB_MODE ?? "normal",
   MONGODB_URI: process.env.MONGODB_URI ?? "",
+  MONGODB_URI_TEST: process.env.MONGODB_URI_TEST ?? "",
   BETTER_AUTH_SECRET: betterAuthSecret,
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? "http://localhost:5000",
   JWT_SECRET: jwtSecret,
@@ -39,4 +44,7 @@ export const env = {
   STRIPE_CHECKOUT_CANCEL_URL:
     process.env.STRIPE_CHECKOUT_CANCEL_URL ?? "",
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+  // Google OAuth (optional; enables Better Auth Google social sign-in when both are set)
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? "",
 };
