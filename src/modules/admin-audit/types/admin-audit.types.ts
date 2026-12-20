@@ -8,6 +8,8 @@ export const ADMIN_AUDIT_ACTIONS = [
   "CATEGORY_CREATED",
   "CATEGORY_UPDATED",
   "CATEGORY_DEACTIVATED",
+  "REVIEW_VISIBILITY_CHANGED",
+  "REVIEW_REMOVED",
 ] as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];
@@ -17,6 +19,7 @@ export const ADMIN_AUDIT_TARGET_TYPES = [
   "SELLER_APPLICATION",
   "PRODUCT",
   "CATEGORY",
+  "REVIEW",
 ] as const;
 
 export type AdminAuditTargetType = (typeof ADMIN_AUDIT_TARGET_TYPES)[number];

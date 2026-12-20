@@ -119,6 +119,11 @@ export const reviewRepository = {
     return Review.findOneAndDelete({ _id: reviewId, buyerId });
   },
 
+  async deleteById(reviewId: string) {
+    if (!isValidObjectId(reviewId)) return null;
+    return Review.findByIdAndDelete(reviewId);
+  },
+
   async findVisibleByProductId(productId: string) {
     if (!isValidObjectId(productId)) return [];
     return Review.find({ productId, visibilityStatus: "VISIBLE" })
@@ -175,5 +180,26 @@ export const reviewRepository = {
         },
       },
     ]);
+  },
+
+  async findByProductIdsPaginated(options: {
+    productIds: string[];
+    page: number;
+    limit: number;
+    rating?: number;
+  }) {
+    const validIds = options.productIds.filter((id) => isValidObjectId(id));
+    if (validIds.length === 0) return { reviews: [], total: 0 };
+    const filter: Record<string, unknown> = {
+      productId: { $in: validIds.map((id) => new mongoose.Types.ObjectId(id)) },
+      visibilityStatus: "VISIBLE",
+    };
+    if (options.rating !== undefined) filter.rating = options.rating;
+    const skip = (options.page - 1) * options.limit;
+    const [reviews, total] = await Promise.all([
+      Review.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),
+      Review.countDocuments(filter),
+    ]);
+    return { reviews, total };
   },
 };

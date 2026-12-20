@@ -100,10 +100,30 @@ export const adminReviewListQuerySchema = z
 
 export type AdminReviewListQuery = z.infer<typeof adminReviewListQuerySchema>;
 
+export const sellerReviewListQuerySchema = z
+  .object({
+    page: positiveInt.max(10000).default(1),
+    limit: positiveInt.max(100).default(10),
+    productId: objectIdSchema.optional(),
+    rating: z.coerce.number().int().min(1).max(5).optional(),
+  })
+  .strict();
+
+export type SellerReviewListQuery = z.infer<typeof sellerReviewListQuerySchema>;
+
 export const reviewVisibilitySchema = z
   .object({
     visibilityStatus: z.enum(["VISIBLE", "HIDDEN"]),
+    moderationReason: z.string().trim().max(500).optional(),
   })
   .strict();
 
 export type ReviewVisibilityInput = z.infer<typeof reviewVisibilitySchema>;
+
+export const adminReviewDeleteSchema = z
+  .object({
+    reason: z.string().trim().min(1, "Moderation reason is required.").max(500, "Reason cannot exceed 500 characters."),
+  })
+  .strict();
+
+export type AdminReviewDeleteInput = z.infer<typeof adminReviewDeleteSchema>;

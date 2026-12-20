@@ -47,4 +47,7 @@ export const env = {
   // Google OAuth (optional; enables Better Auth Google social sign-in when both are set)
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? "",
+  // AI recommendations (optional; server-side only, never exposed to client)
+  GROQ_API_KEY: process.env.GROQ_API_KEY ?? "",
+  GROQ_MODEL: process.env.GROQ_MODEL ?? "llama-3.1-8b-instant",
 };

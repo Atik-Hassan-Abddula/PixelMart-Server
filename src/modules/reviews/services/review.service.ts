@@ -4,6 +4,7 @@ import { orderRepository } from "../../orders/repositories/order.repository.js";
 import { paymentRepository } from "../../payments/repositories/payment.repository.js";
 import { productRepository } from "../../products/repositories/product.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
+import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
 import type { CreateReviewInput, UpdateReviewInput } from "../validations/review.validation.js";
 
 interface ReviewRecord {
@@ -77,6 +78,9 @@ export async function createReview(buyerId: string, productId: string, input: Cr
   const product = await productRepository.findPublicById(productId);
   if (!product) {
     throw createHttpError("Product not found.", 404);
+  }
+  if (String((product as any).sellerId) === String(buyerId)) {
+    throw createHttpError("You cannot review your own product.", 403);
   }
 
   await assertEligiblePaidPurchase(buyerId, productId, input.orderId);
@@ -171,6 +175,43 @@ export async function deleteMyReview(buyerId: string, reviewId: string) {
   return { id: reviewId, deleted: true };
 }
 
+export async function listSellerReviews(
+  sellerId: string,
+  query: { page: number; limit: number; productId?: string; rating?: number }
+) {
+  if (!isValidObjectId(sellerId)) throw createHttpError("Authentication required.", 401);
+
+  let productIds: string[] = [];
+  if (query.productId) {
+    if (!isValidObjectId(query.productId)) throw createHttpError("Invalid product ID.", 400);
+    const owned = await productRepository.findByIdForSeller(query.productId, sellerId);
+    if (!owned) return { reviews: [], total: 0, currentPage: query.page, totalPages: 0, pageSize: query.limit };
+    productIds = [query.productId];
+  } else {
+    const products = await productRepository.findAllBySeller(sellerId);
+    productIds = (products as Array<{ _id: { toString(): string } }>).map((p) => p._id.toString());
+  }
+
+  const { reviews, total } = await reviewRepository.findByProductIdsPaginated({
+    productIds,
+    page: query.page,
+    limit: query.limit,
+    ...(query.rating !== undefined ? { rating: query.rating } : {}),
+  });
+
+  const buyerIds = [...new Set((reviews as ReviewRecord[]).map((r) => r.buyerId.toString()))];
+  const users = await userRepository.findUsersByIds(buyerIds);
+  const userMap = new Map(users.map((u) => [u._id.toString(), { id: u._id.toString(), name: u.name }]));
+  const totalPages = total === 0 ? 0 : Math.ceil(total / query.limit);
+  return {
+    reviews: (reviews as unknown as ReviewRecord[]).map((r) => toReviewDto(r, userMap.get(r.buyerId.toString()) ?? null)),
+    total,
+    currentPage: query.page,
+    totalPages,
+    pageSize: query.limit,
+  };
+}
+
 export async function listAdminReviews(query: { page: number; limit: number; productId?: string; visibilityStatus?: "VISIBLE" | "HIDDEN" }) {
   if (query.productId && !isValidObjectId(query.productId)) {
     throw createHttpError("Invalid product ID.", 400);
@@ -194,9 +235,60 @@ export async function listAdminReviews(query: { page: number; limit: number; pro
   };
 }
 
-export async function setReviewVisibility(reviewId: string, visibilityStatus: "VISIBLE" | "HIDDEN") {
+export async function setReviewVisibility(
+  reviewId: string,
+  visibilityStatus: "VISIBLE" | "HIDDEN",
+  options: { actorUserId: string; requestId?: string | null; moderationReason?: string | null }
+) {
   if (!isValidObjectId(reviewId)) throw createHttpError("Invalid review ID.", 400);
+  const existing = await reviewRepository.findById(reviewId);
+  if (!existing) throw createHttpError("Review not found.", 404);
+  const before = existing.visibilityStatus;
   const review = await reviewRepository.updateVisibilityById(reviewId, visibilityStatus);
   if (!review) throw createHttpError("Review not found.", 404);
+
+  await recordAdminAudit({
+    actorUserId: options.actorUserId,
+    action: "REVIEW_VISIBILITY_CHANGED",
+    targetType: "REVIEW",
+    targetId: reviewId,
+    summary: {
+      before: { visibilityStatus: before },
+      after: { visibilityStatus },
+    },
+    reason: options.moderationReason ?? null,
+    requestId: options.requestId ?? null,
+  });
+
   return toReviewDto(review as unknown as ReviewRecord);
+}
+
+export async function adminDeleteReview(
+  reviewId: string,
+  options: { actorUserId: string; requestId?: string | null; reason: string }
+) {
+  if (!isValidObjectId(reviewId)) throw createHttpError("Invalid review ID.", 400);
+  const reason = options.reason.trim();
+  if (!reason) throw createHttpError("Moderation reason is required.", 400);
+
+  const existing = await reviewRepository.findById(reviewId);
+  if (!existing) throw createHttpError("Review not found.", 404);
+
+  const deleted = await reviewRepository.deleteById(reviewId);
+  if (!deleted) throw createHttpError("Review not found.", 404);
+
+  await recordAdminAudit({
+    actorUserId: options.actorUserId,
+    action: "REVIEW_REMOVED",
+    targetType: "REVIEW",
+    targetId: reviewId,
+    summary: {
+      before: { visibilityStatus: existing.visibilityStatus, rating: existing.rating, productId: String(existing.productId) },
+      after: { deleted: true },
+    },
+    reason,
+    requestId: options.requestId ?? null,
+  });
+
+  return { id: reviewId, deleted: true };
 }
