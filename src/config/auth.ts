@@ -11,12 +11,25 @@ function createAuth() {
     env.GOOGLE_CLIENT_ID.trim().length > 0 &&
     env.GOOGLE_CLIENT_SECRET.trim().length > 0;
 
+  const isProduction = env.NODE_ENV === "production";
+
   return betterAuth({
     appName: "PixelMart",
     baseURL: env.BETTER_AUTH_URL,
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.CLIENT_URL],
+    // Cross-site frontend/backend deployments (e.g. separate Vercel domains) require
+    // SameSite=None + Secure cookies. Keep localhost/dev compatible.
+    advanced: {
+      useSecureCookies: isProduction,
+      defaultCookieAttributes: {
+        httpOnly: true,
+        sameSite: isProduction ? "none" : "lax",
+        secure: isProduction,
+        path: "/",
+      },
+    },
     database: mongodbAdapter(getMongoDb(), {
       usePlural: true,
     }),

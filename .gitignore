@@ -8,3 +8,5 @@ dist/
 .pixelmart-test-seed.local.json
 coverage/
 *.log
+.vercel
+.env*
