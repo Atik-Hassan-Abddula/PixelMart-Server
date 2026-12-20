@@ -205,9 +205,24 @@ export const orderRepository = {
     page: number;
     limit: number;
     paymentStatus?: OrderPaymentStatus | undefined;
+    orderId?: string | undefined;
+    buyerIds?: string[] | undefined;
+    from?: Date | undefined;
+    to?: Date | undefined;
   }) {
     const filter: Record<string, unknown> = {};
     if (options.paymentStatus) filter.paymentStatus = options.paymentStatus;
+    if (options.orderId && isValidObjectId(options.orderId)) filter._id = options.orderId;
+    if (options.buyerIds) {
+      const valid = options.buyerIds.filter((id) => isValidObjectId(id));
+      filter.buyerId = valid.length === 1 ? valid[0] : { $in: valid };
+    }
+    if (options.from || options.to) {
+      const createdAt: Record<string, Date> = {};
+      if (options.from) createdAt.$gte = options.from;
+      if (options.to) createdAt.$lte = options.to;
+      filter.createdAt = createdAt;
+    }
     const skip = (options.page - 1) * options.limit;
     const [orders, total] = await Promise.all([
       Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),

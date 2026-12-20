@@ -195,9 +195,15 @@ export const paymentRepository = {
     );
   },
 
-  async findAdminPaginated(options: { page: number; limit: number; status?: PaymentStatus | undefined }) {
+  async findAdminPaginated(options: { page: number; limit: number; status?: PaymentStatus | undefined; from?: Date | undefined; to?: Date | undefined }) {
     const filter: Record<string, unknown> = {};
     if (options.status) filter.status = options.status;
+    if (options.from || options.to) {
+      const createdAt: Record<string, Date> = {};
+      if (options.from) createdAt.$gte = options.from;
+      if (options.to) createdAt.$lte = options.to;
+      filter.createdAt = createdAt;
+    }
     const skip = (options.page - 1) * options.limit;
     const [payments, total] = await Promise.all([
       Payment.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).lean(),

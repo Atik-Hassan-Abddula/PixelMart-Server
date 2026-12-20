@@ -55,6 +55,11 @@ export const productRepository = {
     return Product.findById(productId);
   },
 
+  async findByIds(productIds: string[]) {
+    if (productIds.length === 0) return [];
+    return Product.find({ _id: { $in: productIds } }).select("_id name").lean();
+  },
+
   async findByIdForSeller(productId: string, sellerId: string) {
     return Product.findOne({ _id: productId, sellerId });
   },

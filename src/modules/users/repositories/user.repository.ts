@@ -44,6 +44,13 @@ export const userRepository = {
       .lean();
   },
 
+  async findIdsByExactEmail(email: string) {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized) return [];
+    const users = await User.find({ email: normalized }).select("_id").lean();
+    return users.map((u) => String((u as { _id: unknown })._id));
+  },
+
   async promoteBuyerToSeller(userId: string) {
     return User.findOneAndUpdate(
       { _id: userId, role: { $in: ["BUYER", "USER"] } },

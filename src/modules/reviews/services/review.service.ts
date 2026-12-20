@@ -27,7 +27,11 @@ function isValidObjectId(id: string): boolean {
   return mongoose.isValidObjectId(id);
 }
 
-function toReviewDto(review: ReviewRecord, reviewer?: { id: string; name: string } | null) {
+function toReviewDto(
+  review: ReviewRecord,
+  reviewer?: { id: string; name: string } | null,
+  product?: { id: string; name: string } | null,
+) {
   return {
     id: review._id.toString(),
     productId: review.productId.toString(),
@@ -37,6 +41,7 @@ function toReviewDto(review: ReviewRecord, reviewer?: { id: string; name: string
     comment: review.comment ?? null,
     visibilityStatus: review.visibilityStatus,
     reviewer: reviewer ?? null,
+    product: product ?? null,
     createdAt: review.createdAt ?? null,
     updatedAt: review.updatedAt ?? null,
   };
@@ -222,12 +227,20 @@ export async function listAdminReviews(query: { page: number; limit: number; pro
     ...(query.productId ? { productId: query.productId } : {}),
     ...(query.visibilityStatus ? { visibilityStatus: query.visibilityStatus } : {}),
   });
-  const buyerIds = [...new Set((reviews as ReviewRecord[]).map((r) => r.buyerId.toString()))];
-  const users = await userRepository.findUsersByIds(buyerIds);
+  const typed = reviews as unknown as ReviewRecord[];
+  const buyerIds = [...new Set(typed.map((r) => r.buyerId.toString()))];
+  const productIds = [...new Set(typed.map((r) => r.productId.toString()))];
+  const [users, products] = await Promise.all([
+    userRepository.findUsersByIds(buyerIds),
+    productRepository.findByIds(productIds),
+  ]);
   const userMap = new Map(users.map((u) => [u._id.toString(), { id: u._id.toString(), name: u.name }]));
+  const productMap = new Map((products as Array<{ _id: { toString(): string }; name: string }>).map((p) => [p._id.toString(), { id: p._id.toString(), name: p.name }]));
   const totalPages = total === 0 ? 0 : Math.ceil(total / query.limit);
   return {
-    reviews: (reviews as unknown as ReviewRecord[]).map((r) => toReviewDto(r, userMap.get(r.buyerId.toString()) ?? null)),
+    reviews: typed.map((r) =>
+      toReviewDto(r, userMap.get(r.buyerId.toString()) ?? null, productMap.get(r.productId.toString()) ?? null)
+    ),
     total,
     currentPage: query.page,
     totalPages,
