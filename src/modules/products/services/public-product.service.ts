@@ -3,6 +3,7 @@ import { productRepository } from "../repositories/product.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { categoryRepository } from "../../categories/repositories/category.repository.js";
 import { PUBLIC_PRODUCT_STATUS } from "../types/product-status.js";
+import { resolvePublicProductFileTypes } from "../validations/public-product.validation.js";
 import type { PublicProductListQuery } from "../validations/public-product.validation.js";
 
 interface ProductRecord {
@@ -131,7 +132,10 @@ function buildPublicAggregationPipeline(query: PublicProductListQuery, options: 
   const match: Record<string, unknown> = { status: PUBLIC_PRODUCT_STATUS };
   if (options.productId) match._id = new mongoose.Types.ObjectId(options.productId);
   if (query.category) match.categoryId = new mongoose.Types.ObjectId(query.category);
-  if (query.fileType) match.fileType = query.fileType.toLowerCase();
+  if (query.fileType) {
+    const mimes = resolvePublicProductFileTypes(query.fileType);
+    match.fileType = mimes && mimes.length > 1 ? { $in: mimes } : (mimes?.[0] ?? query.fileType.toLowerCase());
+  }
   if (query.search) {
     const regex = new RegExp(escapeRegex(query.search), "i");
     const orConditions: Record<string, unknown>[] = [

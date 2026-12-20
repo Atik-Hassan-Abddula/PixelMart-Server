@@ -11,6 +11,34 @@ const optionalNumber = z
   .regex(/^\d+(\.\d+)?$/, "Must be a valid number.")
   .optional();
 
+export const PUBLIC_PRODUCT_FILE_TYPE_OPTIONS = ["pdf", "zip", "epub", "psd"] as const;
+export type PublicProductFileType = (typeof PUBLIC_PRODUCT_FILE_TYPE_OPTIONS)[number];
+
+const FILE_TYPE_MIME_MAP: Record<PublicProductFileType, string[]> = {
+  pdf: ["application/pdf"],
+  zip: ["application/zip", "application/x-zip-compressed"],
+  epub: ["application/epub+zip"],
+  psd: ["image/vnd.adobe.photoshop", "application/x-photoshop"],
+};
+
+const FILE_TYPE_ALIAS_MAP: Record<string, PublicProductFileType> = {
+  pdf: "pdf",
+  "application/pdf": "pdf",
+  zip: "zip",
+  "application/zip": "zip",
+  "application/x-zip-compressed": "zip",
+  epub: "epub",
+  "application/epub+zip": "epub",
+  psd: "psd",
+  "image/vnd.adobe.photoshop": "psd",
+  "application/x-photoshop": "psd",
+};
+
+export function resolvePublicProductFileTypes(value: string): string[] | null {
+  const key = FILE_TYPE_ALIAS_MAP[value.trim().toLowerCase()];
+  return key ? FILE_TYPE_MIME_MAP[key] : null;
+}
+
 export const publicProductListQuerySchema = z
   .object({
     page: optionalPositiveInt,
@@ -35,7 +63,7 @@ export interface PublicProductListQuery {
   minPrice?: number;
   maxPrice?: number;
   minRating?: number;
-  fileType?: string;
+  fileType?: PublicProductFileType;
   sort: PublicProductSort;
 }
 
@@ -75,6 +103,17 @@ export function parsePublicProductListQuery(input: unknown):
     errors.push({ field: "minRating", message: "minRating must be between 0 and 5." });
   }
 
+  let fileType: PublicProductFileType | undefined;
+  if (parsed.data.fileType) {
+    const resolved = resolvePublicProductFileTypes(parsed.data.fileType);
+    const canonical = FILE_TYPE_ALIAS_MAP[parsed.data.fileType.trim().toLowerCase()];
+    if (!resolved || !canonical) {
+      errors.push({ field: "fileType", message: "fileType must be one of: pdf, zip, epub, psd." });
+    } else {
+      fileType = canonical;
+    }
+  }
+
   if (errors.length > 0) return { success: false, errors };
 
   return {
@@ -88,7 +127,7 @@ export function parsePublicProductListQuery(input: unknown):
       ...(minPrice !== undefined ? { minPrice } : {}),
       ...(maxPrice !== undefined ? { maxPrice } : {}),
       ...(minRating !== undefined ? { minRating } : {}),
-      ...(parsed.data.fileType ? { fileType: parsed.data.fileType } : {}),
+      ...(fileType ? { fileType } : {}),
     },
   };
 }
