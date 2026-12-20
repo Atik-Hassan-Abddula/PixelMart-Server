@@ -2,6 +2,7 @@
 import { sendResponse } from "../../../utils/api-response.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { isStoredUserRole, normalizeUserRole } from "../types/roles.js";
+import { updateUserStatusAsAdmin } from "../services/admin-user.service.js";
 
 export const getCurrentUserProfile: RequestHandler = async (req, res, next) => {
   try {
@@ -64,11 +65,14 @@ export const updateUserStatusAdminController: RequestHandler = async (req, res, 
       return res.status(400).json({ success: false, message: "Status must be ACTIVE or BLOCKED." });
     }
     if (!req.user) return res.status(401).json({ success: false, message: "Authentication required." });
-    if (userId === req.user.id && status === "BLOCKED") {
-      return res.status(400).json({ success: false, message: "You cannot block your own admin account." });
-    }
-    const updated = await userRepository.updateStatusById(userId, status);
-    if (!updated) return res.status(404).json({ success: false, message: "User not found." });
+
+    const updated = await updateUserStatusAsAdmin({
+      actorUserId: req.user.id,
+      targetUserId: userId,
+      status,
+      requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+    });
+
     return sendResponse(res, 200, {
       success: true,
       message: `User ${status === "BLOCKED" ? "blocked" : "activated"} successfully.`,

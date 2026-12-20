@@ -81,6 +81,9 @@ export const approveAdminProductController: RequestHandler = async (
   next
 ) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
     const productId = getValidProductId(req.params.id);
     if (!productId) {
       return res.status(400).json({
@@ -89,7 +92,10 @@ export const approveAdminProductController: RequestHandler = async (
       });
     }
 
-    const product = await approveAdminProduct(productId);
+    const product = await approveAdminProduct(productId, {
+      actorUserId: req.user.id,
+      requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+    });
 
     return sendResponse(res, 200, {
       success: true,
@@ -107,6 +113,9 @@ export const rejectAdminProductController: RequestHandler = async (
   next
 ) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
     const productId = getValidProductId(req.params.id);
     if (!productId) {
       return res.status(400).json({
@@ -117,7 +126,11 @@ export const rejectAdminProductController: RequestHandler = async (
 
     const product = await rejectAdminProduct(
       productId,
-      req.body as RejectProductInput
+      req.body as RejectProductInput,
+      {
+        actorUserId: req.user.id,
+        requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+      }
     );
 
     return sendResponse(res, 200, {
@@ -136,6 +149,9 @@ export const archiveAdminProductController: RequestHandler = async (
   next
 ) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
     const productId = getValidProductId(req.params.id);
     if (!productId) {
       return res.status(400).json({
@@ -144,7 +160,10 @@ export const archiveAdminProductController: RequestHandler = async (
       });
     }
 
-    const product = await archiveAdminProduct(productId);
+    const product = await archiveAdminProduct(productId, {
+      actorUserId: req.user.id,
+      requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+    });
 
     return sendResponse(res, 200, {
       success: true,

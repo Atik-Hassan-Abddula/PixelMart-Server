@@ -113,7 +113,8 @@ export const approveSellerApplicationController: RequestHandler = async (
 
     const application = await approveSellerApplication(
       applicationId,
-      req.user.id
+      req.user.id,
+      { requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null }
     );
 
     return sendResponse(res, 200, {
@@ -150,7 +151,8 @@ export const rejectSellerApplicationController: RequestHandler = async (
 
     const application = await rejectSellerApplication(
       applicationId,
-      req.user.id
+      req.user.id,
+      { requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null }
     );
 
     return sendResponse(res, 200, {

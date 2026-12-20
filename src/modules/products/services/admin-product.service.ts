@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { productRepository } from "../repositories/product.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { categoryRepository } from "../../categories/repositories/category.repository.js";
+import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
 import {
   isProductStatus,
   type ProductStatus,
@@ -281,7 +282,8 @@ async function getProductForModeration(productId: string) {
 }
 
 export async function approveAdminProduct(
-  productId: string
+  productId: string,
+  options: { actorUserId: string; requestId?: string | null }
 ): Promise<AdminProductDetailDto> {
   const product = await getProductForModeration(productId);
 
@@ -300,10 +302,23 @@ export async function approveAdminProduct(
     throw createHttpError("Only pending or rejected products can be approved.", 409);
   }
 
+  const beforeStatus = product.status;
   product.status = "APPROVED";
   product.rejectionReason = null as never;
   await product.validate();
   const saved = (await product.save()) as unknown as ProductRecord;
+
+  await recordAdminAudit({
+    actorUserId: options.actorUserId,
+    action: "PRODUCT_APPROVED",
+    targetType: "PRODUCT",
+    targetId: saved._id.toString(),
+    summary: {
+      before: { status: beforeStatus },
+      after: { status: "APPROVED" },
+    },
+    requestId: options.requestId ?? null,
+  });
 
   const [seller] = await userRepository.findUsersByIds([saved.sellerId.toString()]);
   const category = await categoryRepository.findById(saved.categoryId.toString());
@@ -317,7 +332,8 @@ export async function approveAdminProduct(
 
 export async function rejectAdminProduct(
   productId: string,
-  input: RejectProductInput
+  input: RejectProductInput,
+  options: { actorUserId: string; requestId?: string | null }
 ): Promise<AdminProductDetailDto> {
   const product = await getProductForModeration(productId);
 
@@ -338,10 +354,24 @@ export async function rejectAdminProduct(
     throw createHttpError("Rejection reason is required.", 400);
   }
 
+  const beforeStatus = product.status;
   product.status = "REJECTED";
   product.rejectionReason = reason as never;
   await product.validate();
   const saved = (await product.save()) as unknown as ProductRecord;
+
+  await recordAdminAudit({
+    actorUserId: options.actorUserId,
+    action: "PRODUCT_REJECTED",
+    targetType: "PRODUCT",
+    targetId: saved._id.toString(),
+    summary: {
+      before: { status: beforeStatus },
+      after: { status: "REJECTED" },
+    },
+    reason,
+    requestId: options.requestId ?? null,
+  });
 
   const [seller] = await userRepository.findUsersByIds([saved.sellerId.toString()]);
   const category = await categoryRepository.findById(saved.categoryId.toString());
@@ -354,7 +384,8 @@ export async function rejectAdminProduct(
 }
 
 export async function archiveAdminProduct(
-  productId: string
+  productId: string,
+  options: { actorUserId: string; requestId?: string | null }
 ): Promise<AdminProductDetailDto> {
   const product = await getProductForModeration(productId);
 
@@ -370,10 +401,23 @@ export async function archiveAdminProduct(
     throw createHttpError("Product cannot be archived in its current state.", 409);
   }
 
+  const beforeStatus = product.status;
   product.status = "ARCHIVED";
   product.rejectionReason = null as never;
   await product.validate();
   const saved = (await product.save()) as unknown as ProductRecord;
+
+  await recordAdminAudit({
+    actorUserId: options.actorUserId,
+    action: "PRODUCT_ARCHIVED",
+    targetType: "PRODUCT",
+    targetId: saved._id.toString(),
+    summary: {
+      before: { status: beforeStatus },
+      after: { status: "ARCHIVED" },
+    },
+    requestId: options.requestId ?? null,
+  });
 
   const [seller] = await userRepository.findUsersByIds([saved.sellerId.toString()]);
   const category = await categoryRepository.findById(saved.categoryId.toString());

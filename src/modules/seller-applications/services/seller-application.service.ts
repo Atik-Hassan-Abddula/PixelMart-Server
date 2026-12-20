@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { sellerApplicationRepository } from "../repositories/seller-application.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
+import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
 import {
   isStoredUserRole,
   normalizeUserRole,
@@ -215,7 +216,9 @@ export async function listSellerApplications(): Promise<
 }
 
 async function recoveryApprovedApplication(
-  application: ApplicationRecord
+  application: ApplicationRecord,
+  actorUserId: string,
+  requestId?: string | null
 ): Promise<AdminSellerApplicationDto> {
   // An APPROVED application whose applicant is still a BUYER can only result
   // from an interrupted approval (for example, a process crash between writes).
@@ -252,12 +255,25 @@ async function recoveryApprovedApplication(
     }
   }
 
+  await recordAdminAudit({
+    actorUserId,
+    action: "SELLER_APPLICATION_APPROVED",
+    targetType: "SELLER_APPLICATION",
+    targetId: application._id.toString(),
+    summary: {
+      before: { status: "APPROVED", applicantRole: "BUYER" },
+      after: { status: "APPROVED", applicantRole: "SELLER", recovery: true },
+    },
+    requestId: requestId ?? null,
+  });
+
   return toAdminApplicationDto(application);
 }
 
 export async function approveSellerApplication(
   applicationId: string,
-  reviewerId: string
+  reviewerId: string,
+  options?: { requestId?: string | null }
 ): Promise<AdminSellerApplicationDto> {
   if (!mongoose.isValidObjectId(applicationId)) {
     throw createHttpError("Invalid application ID.", 400);
@@ -278,7 +294,7 @@ export async function approveSellerApplication(
   }
 
   if (existing.status === "APPROVED") {
-    return recoveryApprovedApplication(existing);
+    return recoveryApprovedApplication(existing, reviewerId, options?.requestId ?? null);
   }
 
   const applicantId = existing.applicantId.toString();
@@ -366,12 +382,25 @@ export async function approveSellerApplication(
     throw error;
   }
 
+  await recordAdminAudit({
+    actorUserId: reviewerId,
+    action: "SELLER_APPLICATION_APPROVED",
+    targetType: "SELLER_APPLICATION",
+    targetId: applicationId,
+    summary: {
+      before: { status: "PENDING", applicantRole: normalizeUserRole(applicant.role) },
+      after: { status: "APPROVED", applicantRole: "SELLER" },
+    },
+    requestId: options?.requestId ?? null,
+  });
+
   return toAdminApplicationDto(approved);
 }
 
 export async function rejectSellerApplication(
   applicationId: string,
-  reviewerId: string
+  reviewerId: string,
+  options?: { requestId?: string | null }
 ): Promise<AdminSellerApplicationDto> {
   if (!mongoose.isValidObjectId(applicationId)) {
     throw createHttpError("Invalid application ID.", 400);
@@ -395,6 +424,18 @@ export async function rejectSellerApplication(
 
     throw createHttpError("Only pending applications can be rejected.", 409);
   }
+
+  await recordAdminAudit({
+    actorUserId: reviewerId,
+    action: "SELLER_APPLICATION_REJECTED",
+    targetType: "SELLER_APPLICATION",
+    targetId: applicationId,
+    summary: {
+      before: { status: "PENDING" },
+      after: { status: "REJECTED" },
+    },
+    requestId: options?.requestId ?? null,
+  });
 
   return toAdminApplicationDto(rejected);
 }

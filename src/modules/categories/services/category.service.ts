@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { categoryRepository } from "../repositories/category.repository.js";
+import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
 import type {
   CreateCategoryInput,
   UpdateCategoryInput,
@@ -89,7 +90,8 @@ async function ensureSlugAvailable(
 }
 
 export async function createCategory(
-  input: CreateCategoryInput
+  input: CreateCategoryInput,
+  options: { actorUserId: string; requestId?: string | null }
 ): Promise<CategoryDto> {
   const name = input.name.trim();
   const slugSource = input.slug ?? name;
@@ -104,7 +106,20 @@ export async function createCategory(
       isActive: input.isActive ?? true,
     });
 
-    return toCategoryDto(category);
+    const dto = toCategoryDto(category);
+    await recordAdminAudit({
+      actorUserId: options.actorUserId,
+      action: "CATEGORY_CREATED",
+      targetType: "CATEGORY",
+      targetId: dto.id,
+      summary: {
+        before: null,
+        after: { name: dto.name, slug: dto.slug, isActive: dto.isActive },
+      },
+      requestId: options.requestId ?? null,
+    });
+
+    return dto;
   } catch (error) {
     if (isDuplicateKeyError(error)) {
       throw createHttpError("Category slug already exists.", 409);
@@ -126,7 +141,8 @@ export async function listActiveCategories(): Promise<CategoryDto[]> {
 
 export async function updateCategory(
   categoryId: string,
-  input: UpdateCategoryInput
+  input: UpdateCategoryInput,
+  options: { actorUserId: string; requestId?: string | null }
 ): Promise<CategoryDto> {
   const validCategoryId = getValidCategoryId(categoryId);
   const existing = await categoryRepository.findById(validCategoryId);
@@ -160,7 +176,20 @@ export async function updateCategory(
       throw createHttpError("Category not found.", 404);
     }
 
-    return toCategoryDto(updated);
+    const dto = toCategoryDto(updated);
+    await recordAdminAudit({
+      actorUserId: options.actorUserId,
+      action: "CATEGORY_UPDATED",
+      targetType: "CATEGORY",
+      targetId: dto.id,
+      summary: {
+        before: { name: existing.name, slug: existing.slug, isActive: existing.isActive },
+        after: { name: dto.name, slug: dto.slug, isActive: dto.isActive },
+      },
+      requestId: options.requestId ?? null,
+    });
+
+    return dto;
   } catch (error) {
     if (isDuplicateKeyError(error)) {
       throw createHttpError("Category slug already exists.", 409);
@@ -171,7 +200,8 @@ export async function updateCategory(
 }
 
 export async function deactivateCategory(
-  categoryId: string
+  categoryId: string,
+  options: { actorUserId: string; requestId?: string | null }
 ): Promise<CategoryDto> {
   const validCategoryId = getValidCategoryId(categoryId);
   const existing = await categoryRepository.findById(validCategoryId);
@@ -181,6 +211,7 @@ export async function deactivateCategory(
   }
 
   if (!existing.isActive) {
+    // No state mutation; avoid false "successful mutation" audit.
     return toCategoryDto(existing);
   }
 
@@ -192,7 +223,20 @@ export async function deactivateCategory(
     throw createHttpError("Category not found.", 404);
   }
 
-  return toCategoryDto(updated);
+  const dto = toCategoryDto(updated);
+  await recordAdminAudit({
+    actorUserId: options.actorUserId,
+    action: "CATEGORY_DEACTIVATED",
+    targetType: "CATEGORY",
+    targetId: dto.id,
+    summary: {
+      before: { name: existing.name, slug: existing.slug, isActive: existing.isActive },
+      after: { name: dto.name, slug: dto.slug, isActive: dto.isActive },
+    },
+    requestId: options.requestId ?? null,
+  });
+
+  return dto;
 }
 
 export async function getActiveCategoryById(categoryId: string) {

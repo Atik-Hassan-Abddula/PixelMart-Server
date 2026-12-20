@@ -127,14 +127,23 @@ function toPublicDetailDto(product: ProductRecord, seller: PublicSellerSummary |
   };
 }
 
-function buildPublicAggregationPipeline(query: PublicProductListQuery, options: { paginate: boolean; productId?: string }) {
+function buildPublicAggregationPipeline(query: PublicProductListQuery, options: { paginate: boolean; productId?: string; sellerIds?: string[] }) {
   const match: Record<string, unknown> = { status: PUBLIC_PRODUCT_STATUS };
   if (options.productId) match._id = new mongoose.Types.ObjectId(options.productId);
   if (query.category) match.categoryId = new mongoose.Types.ObjectId(query.category);
   if (query.fileType) match.fileType = query.fileType.toLowerCase();
   if (query.search) {
     const regex = new RegExp(escapeRegex(query.search), "i");
-    match.$or = [{ name: regex }, { shortDescription: regex }, { fullDescription: regex }, { tags: regex }];
+    const orConditions: Record<string, unknown>[] = [
+      { name: regex },
+      { shortDescription: regex },
+      { fullDescription: regex },
+      { tags: regex },
+    ];
+    if (options.sellerIds && options.sellerIds.length > 0) {
+      orConditions.push({ sellerId: { $in: options.sellerIds.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(id)) } });
+    }
+    match.$or = orConditions;
   }
   const andConditions: Record<string, unknown>[] = [];
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
@@ -211,7 +220,13 @@ function buildPublicAggregationPipeline(query: PublicProductListQuery, options: 
 }
 
 export async function listPublicProducts(query: PublicProductListQuery): Promise<PaginatedPublicProductsDto> {
-  const pipeline = buildPublicAggregationPipeline(query, { paginate: true });
+  let sellerIds: string[] | undefined;
+  if (query.search) {
+    const matchedSellers = await userRepository.searchSafeUsers(query.search, 50);
+    sellerIds = matchedSellers.map((seller) => seller._id.toString());
+  }
+
+  const pipeline = buildPublicAggregationPipeline(query, { paginate: true, ...(sellerIds ? { sellerIds } : {}) });
   const [result] = await productRepository.aggregatePublicProducts(pipeline);
   const facet = (result ?? { products: [], totalCount: [] }) as { products: ProductRecord[]; totalCount: Array<{ count: number }> };
   const products = facet.products ?? [];

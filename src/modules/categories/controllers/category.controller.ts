@@ -26,7 +26,13 @@ export const createCategoryController: RequestHandler = async (
   next
 ) => {
   try {
-    const category = await createCategory(req.body as CreateCategoryInput);
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
+    const category = await createCategory(req.body as CreateCategoryInput, {
+      actorUserId: req.user.id,
+      requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+    });
 
     return sendResponse(res, 201, {
       success: true,
@@ -62,6 +68,9 @@ export const updateCategoryController: RequestHandler = async (
   next
 ) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
     const categoryId = getValidCategoryId(req.params.id);
 
     if (!categoryId) {
@@ -73,7 +82,11 @@ export const updateCategoryController: RequestHandler = async (
 
     const category = await updateCategory(
       categoryId,
-      req.body as UpdateCategoryInput
+      req.body as UpdateCategoryInput,
+      {
+        actorUserId: req.user.id,
+        requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+      }
     );
 
     return sendResponse(res, 200, {
@@ -92,6 +105,9 @@ export const deactivateCategoryController: RequestHandler = async (
   next
 ) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
     const categoryId = getValidCategoryId(req.params.id);
 
     if (!categoryId) {
@@ -101,7 +117,10 @@ export const deactivateCategoryController: RequestHandler = async (
       });
     }
 
-    const category = await deactivateCategory(categoryId);
+    const category = await deactivateCategory(categoryId, {
+      actorUserId: req.user.id,
+      requestId: typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"] : null,
+    });
 
     return sendResponse(res, 200, {
       success: true,
