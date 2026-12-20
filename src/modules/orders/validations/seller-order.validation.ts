@@ -7,6 +7,7 @@ export interface SellerOrderListQuery {
   page: number;
   limit: number;
   paymentStatus?: OrderPaymentStatus;
+  search?: string;
   from?: Date;
   to?: Date;
 }
@@ -48,6 +49,17 @@ export function parseSellerOrderListQuery(query: Record<string, unknown>):
     else paymentStatus = parsed.data;
   }
 
+  let search: string | undefined;
+  if (query.search !== undefined && query.search !== "") {
+    if (typeof query.search !== "string") {
+      errors.push("search must be a string.");
+    } else {
+      const trimmed = query.search.trim();
+      if (trimmed.length > 100) errors.push("search must be 100 characters or fewer.");
+      else if (trimmed) search = trimmed;
+    }
+  }
+
   const from = parseDate(query.from);
   const to = parseDate(query.to);
   if (from === "INVALID") errors.push("from must be a valid ISO date.");
@@ -61,6 +73,7 @@ export function parseSellerOrderListQuery(query: Record<string, unknown>):
       page,
       limit,
       ...(paymentStatus ? { paymentStatus } : {}),
+      ...(search ? { search } : {}),
       ...(from instanceof Date ? { from } : {}),
       ...(to instanceof Date ? { to } : {}),
     },

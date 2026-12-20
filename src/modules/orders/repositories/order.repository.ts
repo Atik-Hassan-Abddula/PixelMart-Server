@@ -236,6 +236,8 @@ export const orderRepository = {
     page: number;
     limit: number;
     paymentStatus?: OrderPaymentStatus | undefined;
+    orderId?: string | undefined;
+    buyerIds?: string[] | undefined;
     from?: Date | undefined;
     to?: Date | undefined;
   }) {
@@ -243,6 +245,12 @@ export const orderRepository = {
     const sellerObjectId = new mongoose.Types.ObjectId(options.sellerId);
     const filter: Record<string, unknown> = { "items.sellerId": sellerObjectId };
     if (options.paymentStatus) filter.paymentStatus = options.paymentStatus;
+    if (options.orderId && isValidObjectId(options.orderId)) filter._id = options.orderId;
+    if (options.buyerIds) {
+      const validBuyerIds = options.buyerIds.filter((id) => isValidObjectId(id));
+      // Empty buyerIds means search matched no buyers; force no results.
+      filter.buyerId = validBuyerIds.length === 1 ? validBuyerIds[0] : { $in: validBuyerIds };
+    }
     if (options.from || options.to) {
       const createdAt: Record<string, Date> = {};
       if (options.from) createdAt.$gte = options.from;
@@ -255,6 +263,14 @@ export const orderRepository = {
       Order.countDocuments(filter),
     ]);
     return { orders, total };
+  },
+
+  async findSellerOrderById(options: { sellerId: string; orderId: string }) {
+    if (!isValidObjectId(options.sellerId) || !isValidObjectId(options.orderId)) return null;
+    return Order.findOne({
+      _id: options.orderId,
+      "items.sellerId": new mongoose.Types.ObjectId(options.sellerId),
+    }).lean();
   },
 
   async aggregateSellerSales(options: {
@@ -298,5 +314,16 @@ export const orderRepository = {
       unitsSold: rows[0]?.unitsSold ?? 0,
       orderCount: rows[0]?.orderCount ?? 0,
     };
+  },
+
+  async countSellerUniqueCustomers(sellerId: string) {
+    if (!isValidObjectId(sellerId)) return 0;
+    const sellerObjectId = new mongoose.Types.ObjectId(sellerId);
+    const rows = await Order.aggregate([
+      { $match: { "items.sellerId": sellerObjectId } },
+      { $group: { _id: "$buyerId" } },
+      { $count: "count" },
+    ]);
+    return Number(rows[0]?.count ?? 0);
   },
 };
