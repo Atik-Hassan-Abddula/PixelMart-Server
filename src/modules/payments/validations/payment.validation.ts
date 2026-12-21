@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PAYMENT_PROVIDERS, PAYMENT_CURRENCY_CODE_PATTERN } from "../types/payment.constants.js";
 import { PAYMENT_STATUSES } from "../types/payment-status.js";
+import { ORDER_MAX_QUANTITY, ORDER_MIN_QUANTITY } from "../../orders/types/order.constants.js";
 
 const objectIdSchema = z
   .string()
@@ -43,7 +44,13 @@ export type InitiatePaymentInput = z.infer<typeof initiatePaymentSchema>;
 const checkoutItemSchema = z
   .object({
     productId: objectIdSchema,
-    quantity: z.literal(1).optional().default(1),
+    quantity: z
+      .number()
+      .int("Quantity must be a whole number.")
+      .min(ORDER_MIN_QUANTITY, "Quantity must be at least 1.")
+      .max(ORDER_MAX_QUANTITY, `Quantity cannot exceed ${ORDER_MAX_QUANTITY}.`)
+      .optional()
+      .default(ORDER_MIN_QUANTITY),
   })
   .strict();
 

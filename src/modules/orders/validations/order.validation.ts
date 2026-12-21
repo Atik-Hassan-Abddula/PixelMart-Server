@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { ORDER_CURRENCY_CODE_PATTERN, ORDER_MAX_ITEMS } from "../types/order.constants.js";
+import {
+  ORDER_CURRENCY_CODE_PATTERN,
+  ORDER_MAX_ITEMS,
+  ORDER_MAX_QUANTITY,
+  ORDER_MIN_QUANTITY,
+} from "../types/order.constants.js";
 import { ORDER_PAYMENT_STATUSES } from "../types/order-status.js";
 
 const objectIdSchema = z
@@ -16,7 +21,13 @@ const currencySchema = z
 const orderItemInputSchema = z
   .object({
     productId: objectIdSchema,
-    quantity: z.literal(1).optional().default(1),
+    quantity: z
+      .number()
+      .int("Quantity must be a whole number.")
+      .min(ORDER_MIN_QUANTITY, "Quantity must be at least 1.")
+      .max(ORDER_MAX_QUANTITY, `Quantity cannot exceed ${ORDER_MAX_QUANTITY}.`)
+      .optional()
+      .default(ORDER_MIN_QUANTITY),
   })
   .strict();
 
