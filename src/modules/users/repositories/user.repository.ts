@@ -48,41 +48,60 @@ export const userRepository = {
     const normalized = email.trim().toLowerCase();
     if (!normalized) return [];
     const users = await User.find({ email: normalized }).select("_id").lean();
-    return users.map((u) => String((u as { _id: unknown })._id));
+    return users.map((u) => String(u._id));
+  },
+
+  async updateStatusById(userId: string, status: "ACTIVE" | "BLOCKED") {
+    return User.findByIdAndUpdate(
+      userId,
+      { $set: { status } },
+      { returnDocument: "after" }
+    );
+  },
+
+  async updateRoleById(userId: string, role: "BUYER" | "SELLER" | "ADMIN") {
+    return User.findByIdAndUpdate(
+      userId,
+      { $set: { role } },
+      { returnDocument: "after" }
+    );
   },
 
   async promoteBuyerToSeller(userId: string) {
     return User.findOneAndUpdate(
       { _id: userId, role: { $in: ["BUYER", "USER"] } },
       { $set: { role: "SELLER" } },
-      { new: true }
+      { returnDocument: "after" }
     );
   },
 
-  async findAdminPaginated(options: {
+  async listAdminUsers(filters: {
+    search?: string;
+    role?: "BUYER" | "SELLER" | "ADMIN";
+    status?: "ACTIVE" | "BLOCKED";
     page: number;
     limit: number;
-    search?: string | undefined;
-    role?: string | undefined;
-    status?: string | undefined;
   }) {
-    const filter: Record<string, unknown> = {};
-    if (options.role) filter.role = options.role;
-    if (options.status) filter.status = options.status;
-    const search = options.search?.trim();
-    if (search) {
-      const regex = new RegExp(escapeRegex(search), "i");
-      filter.$or = [{ name: regex }, { email: regex }];
-    }
-    const skip = (options.page - 1) * options.limit;
-    const [users, total] = await Promise.all([
-      User.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(options.limit).select("_id name email role status createdAt").lean(),
-      User.countDocuments(filter),
-    ]);
-    return { users, total };
-  },
+    const query: Record<string, unknown> = {};
 
-  async updateStatusById(userId: string, status: "ACTIVE" | "BLOCKED") {
-    return User.findByIdAndUpdate(userId, { $set: { status } }, { new: true }).select("_id name email role status createdAt");
+    if (filters.search?.trim()) {
+      const regex = new RegExp(escapeRegex(filters.search.trim()), "i");
+      query.$or = [{ name: regex }, { email: regex }];
+    }
+    if (filters.role) query.role = filters.role;
+    if (filters.status) query.status = filters.status;
+
+    const skip = (filters.page - 1) * filters.limit;
+    const [users, total] = await Promise.all([
+      User.find(query)
+        .select("_id name email role status createdAt")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(filters.limit)
+        .lean(),
+      User.countDocuments(query),
+    ]);
+
+    return { users, total };
   },
 };
