@@ -2,6 +2,7 @@
 import { productRepository } from "../repositories/product.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { categoryRepository } from "../../categories/repositories/category.repository.js";
+import { sellerVerificationRepository } from "../../seller-verifications/repositories/seller-verification.repository.js";
 import { PUBLIC_PRODUCT_STATUS } from "../types/product-status.js";
 import { resolvePublicProductFileTypes } from "../validations/public-product.validation.js";
 import type { PublicProductListQuery } from "../validations/public-product.validation.js";
@@ -30,7 +31,7 @@ interface ProductRecord {
   salesCount?: number;
 }
 
-interface PublicSellerSummary { id: string; name: string; }
+interface PublicSellerSummary { id: string; name: string; isVerified: boolean; }
 interface PublicCategorySummary { id: string; name: string; slug: string; }
 
 export interface PublicProductListItemDto {
@@ -75,8 +76,8 @@ function escapeRegex(value: string): string {
 function getEffectivePrice(product: { regularPrice: number; discountPrice?: number | null }): number {
   return product.discountPrice ?? product.regularPrice;
 }
-function toPublicSellerSummary(user: { _id: { toString(): string }; name: string }): PublicSellerSummary {
-  return { id: user._id.toString(), name: user.name };
+function toPublicSellerSummary(user: { _id: { toString(): string }; name: string }, isVerified: boolean): PublicSellerSummary {
+  return { id: user._id.toString(), name: user.name, isVerified };
 }
 function toPublicCategorySummary(category: { _id: { toString(): string }; name: string; slug: string }): PublicCategorySummary {
   return { id: category._id.toString(), name: category.name, slug: category.slug };
@@ -85,12 +86,17 @@ function toPublicCategorySummary(category: { _id: { toString(): string }; name: 
 async function getPublicMaps(products: ProductRecord[]) {
   const sellerIds = [...new Set(products.map((p) => p.sellerId.toString()))];
   const categoryIds = [...new Set(products.map((p) => p.categoryId.toString()))];
-  const [sellers, categories] = await Promise.all([
+  const [sellers, categories, approvedSellerIds] = await Promise.all([
     userRepository.findUsersByIds(sellerIds),
     categoryRepository.findByIds(categoryIds),
+    sellerVerificationRepository.findApprovedSellerIds(sellerIds),
   ]);
+  const approvedSet = new Set(approvedSellerIds.map((id) => id.toString()));
   const sellerMap = new Map<string, PublicSellerSummary>();
-  for (const seller of sellers) sellerMap.set(seller._id.toString(), toPublicSellerSummary(seller));
+  for (const seller of sellers) {
+    const id = seller._id.toString();
+    sellerMap.set(id, toPublicSellerSummary(seller, approvedSet.has(id)));
+  }
   const categoryMap = new Map<string, PublicCategorySummary>();
   for (const category of categories) categoryMap.set(category._id.toString(), toPublicCategorySummary(category));
   return { sellerMap, categoryMap };
@@ -259,7 +265,12 @@ export async function getPublicProductById(productId: string): Promise<PublicPro
   if (!product) {
     throw createHttpError("Product not found.", 404);
   }
-  const [seller] = await userRepository.findUsersByIds([product.sellerId.toString()]);
-  const category = await categoryRepository.findById(product.categoryId.toString());
-  return toPublicDetailDto(product, seller ? toPublicSellerSummary(seller) : null, category ? toPublicCategorySummary(category) : null);
+  const sellerId = product.sellerId.toString();
+  const [[seller], category, approvedSellerIds] = await Promise.all([
+    userRepository.findUsersByIds([sellerId]),
+    categoryRepository.findById(product.categoryId.toString()),
+    sellerVerificationRepository.findApprovedSellerIds([sellerId]),
+  ]);
+  const isVerified = approvedSellerIds.some((id) => id.toString() === sellerId);
+  return toPublicDetailDto(product, seller ? toPublicSellerSummary(seller, isVerified) : null, category ? toPublicCategorySummary(category) : null);
 }

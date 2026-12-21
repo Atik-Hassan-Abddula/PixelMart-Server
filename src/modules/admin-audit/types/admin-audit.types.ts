@@ -11,6 +11,8 @@ export const ADMIN_AUDIT_ACTIONS = [
   "CATEGORY_DEACTIVATED",
   "REVIEW_VISIBILITY_CHANGED",
   "REVIEW_REMOVED",
+  "SELLER_VERIFICATION_APPROVED",
+  "SELLER_VERIFICATION_REJECTED",
 ] as const;
 
 export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];
@@ -21,6 +23,7 @@ export const ADMIN_AUDIT_TARGET_TYPES = [
   "PRODUCT",
   "CATEGORY",
   "REVIEW",
+  "SELLER_VERIFICATION",
 ] as const;
 
 export type AdminAuditTargetType = (typeof ADMIN_AUDIT_TARGET_TYPES)[number];
