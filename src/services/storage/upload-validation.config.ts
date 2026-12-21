@@ -62,10 +62,12 @@ export const DEFAULT_UPLOAD_VALIDATION_OPTIONS: UploadValidationOptions = {
     thumbnail: IMAGE_FILE_TYPES,
     preview: IMAGE_FILE_TYPES,
     digitalFile: DIGITAL_FILE_TYPES,
+    profileImage: IMAGE_FILE_TYPES,
   },
   maxFileSizeBytes: {
     thumbnail: 5 * MEGABYTE,
     preview: 10 * MEGABYTE,
     digitalFile: 500 * MEGABYTE,
+    profileImage: 2 * MEGABYTE,
   },
 };

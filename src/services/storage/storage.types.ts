@@ -4,6 +4,7 @@ export const STORAGE_FILE_KINDS = [
   "thumbnail",
   "preview",
   "digitalFile",
+  "profileImage",
 ] as const;
 
 export type StorageFileKind = (typeof STORAGE_FILE_KINDS)[number];
@@ -12,6 +13,7 @@ export const STORAGE_PREFIXES: Readonly<Record<StorageFileKind, string>> = {
   thumbnail: "thumbnails",
   preview: "previews",
   digitalFile: "digital-files",
+  profileImage: "profile-images",
 };
 
 export const FILE_SIGNATURES = [

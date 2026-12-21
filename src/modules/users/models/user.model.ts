@@ -43,6 +43,13 @@ const userSchema = new Schema(
       default: "ACTIVE",
       required: true,
     },
+
+    image: {
+      type: String,
+      required: false,
+      default: null,
+      trim: true,
+    },
   },
   {
     timestamps: true,

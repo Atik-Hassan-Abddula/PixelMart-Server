@@ -67,6 +67,22 @@ export const userRepository = {
     );
   },
 
+  async updateProfileById(userId: string, data: { name: string }) {
+    return User.findByIdAndUpdate(
+      userId,
+      { $set: { name: data.name } },
+      { returnDocument: "after" }
+    );
+  },
+
+  async updateImageById(userId: string, image: string | null) {
+    return User.findByIdAndUpdate(
+      userId,
+      { $set: { image } },
+      { returnDocument: "after" }
+    );
+  },
+
   async promoteBuyerToSeller(userId: string) {
     return User.findOneAndUpdate(
       { _id: userId, role: { $in: ["BUYER", "USER"] } },

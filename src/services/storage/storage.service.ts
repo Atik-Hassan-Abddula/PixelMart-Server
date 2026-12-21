@@ -51,7 +51,10 @@ function parseStorageId(storageId: string): ObjectId {
 
 function isStorageFileKind(value: unknown): value is StorageFileKind {
   return (
-    value === "thumbnail" || value === "preview" || value === "digitalFile"
+    value === "thumbnail" ||
+    value === "preview" ||
+    value === "digitalFile" ||
+    value === "profileImage"
   );
 }
 
