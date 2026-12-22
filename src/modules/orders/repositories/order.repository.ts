@@ -326,4 +326,14 @@ export const orderRepository = {
     ]);
     return Number(rows[0]?.count ?? 0);
   },
+
+  async findDistinctBuyerIdsByPaidProduct(productId: string): Promise<string[]> {
+    if (!isValidObjectId(productId)) return [];
+    const rows = await Order.aggregate([
+      { $match: { paymentStatus: "PAID", "items.productId": new mongoose.Types.ObjectId(productId) } },
+      { $group: { _id: "$buyerId" } },
+      { $project: { _id: 1 } },
+    ]);
+    return rows.map((r: { _id: unknown }) => String(r._id));
+  },
 };

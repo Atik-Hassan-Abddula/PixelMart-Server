@@ -6,6 +6,7 @@ import {
 } from "./product-storage.service.js";
 import { deleteObject } from "../../../services/storage/storage.service.js";
 import { orderRepository } from "../../orders/repositories/order.repository.js";
+import { notifyProductUpdated } from "../../notifications/services/notification.service.js";
 import {
   getSellerProductUpdateReset,
   type ProductStatus,
@@ -281,6 +282,23 @@ export async function updateSellerProduct(
   // Run async document validation for cross-field rules before persisting.
   await product.validate();
   const saved = (await product.save()) as unknown as ProductRecord;
+
+  // Notify eligible purchasers after a successful update. Do not fail the update if notifications fail.
+  try {
+    const updatedAt = (saved.updatedAt ?? new Date()) as Date;
+    await notifyProductUpdated({
+      productId: validProductId,
+      productName: saved.name,
+      actorUserId: sellerId,
+      updatedAt,
+    });
+  } catch (error) {
+    console.error("Product update succeeded but notification delivery failed.", {
+      productId: validProductId,
+      sellerId,
+      error,
+    });
+  }
 
   return toSellerProductDto(saved);
 }

@@ -23,6 +23,7 @@ import publicHomeRoutes from "../modules/public-home/routes/public-home.route.js
 import adminPaymentRoutes from "../modules/payments/routes/admin-payment.route.js";
 import adminSellerVerificationRoutes from "../modules/seller-verifications/routes/admin-seller-verification.route.js";
 import aiRoutes from "../modules/ai/routes/ai.route.js";
+import notificationRoutes from "../modules/notifications/routes/notification.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
@@ -47,6 +48,7 @@ router.use("/reviews", reviewRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/public", publicHomeRoutes);
 router.use("/ai", aiRoutes);
+router.use("/notifications", notificationRoutes);
 router.get("/health", (_req, res) => {
   return sendResponse(res, 200, {
     success: true,
