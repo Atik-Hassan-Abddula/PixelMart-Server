@@ -5,6 +5,8 @@ import { getStripeCheckoutCurrency, getStripeCheckoutUrls, getStripeClient } fro
 import { productRepository } from "../../products/repositories/product.repository.js";
 import { orderRepository } from "../../orders/repositories/order.repository.js";
 import { paymentRepository } from "../repositories/payment.repository.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import { notifyOrderPlaced } from "../../notifications/services/notification.events.js";
 import type { CreateCheckoutInput } from "../validations/payment.validation.js";
 
 interface ApprovedProduct {
@@ -364,6 +366,14 @@ export async function createStripeCheckoutSession(
     expectedStatus: "INITIATED",
     nextStatus: "PENDING",
   });
+
+  await safeNotify("order placed notifications", () =>
+    notifyOrderPlaced({
+      orderId: order._id.toString(),
+      buyerId,
+      items: orderItems,
+    })
+  );
 
   return {
     orderId: order._id.toString(),

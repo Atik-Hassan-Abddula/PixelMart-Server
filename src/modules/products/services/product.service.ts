@@ -6,7 +6,13 @@ import {
 } from "./product-storage.service.js";
 import { deleteObject } from "../../../services/storage/storage.service.js";
 import { orderRepository } from "../../orders/repositories/order.repository.js";
-import { notifyProductUpdated } from "../../notifications/services/notification.service.js";
+import { notifyProductUpdated, safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifyProductArchived,
+  notifyProductDeleted,
+  notifyProductSubmitted,
+  notifySellerProductUpdated,
+} from "../../notifications/services/notification.events.js";
 import {
   getSellerProductUpdateReset,
   type ProductStatus,
@@ -169,6 +175,15 @@ export async function createSellerProduct(
     rejectionReason: null,
   });
 
+  await safeNotify("product submitted notifications", () =>
+    notifyProductSubmitted({
+      productId: product._id.toString(),
+      productName: product.name,
+      sellerId,
+      createdAt: (product.createdAt ?? new Date()) as Date,
+    })
+  );
+
   return toSellerProductDto(product);
 }
 
@@ -283,14 +298,15 @@ export async function updateSellerProduct(
   await product.validate();
   const saved = (await product.save()) as unknown as ProductRecord;
 
+  const notificationUpdatedAt = (saved.updatedAt ?? new Date()) as Date;
+
   // Notify eligible purchasers after a successful update. Do not fail the update if notifications fail.
   try {
-    const updatedAt = (saved.updatedAt ?? new Date()) as Date;
     await notifyProductUpdated({
       productId: validProductId,
       productName: saved.name,
       actorUserId: sellerId,
-      updatedAt,
+      updatedAt: notificationUpdatedAt,
     });
   } catch (error) {
     console.error("Product update succeeded but notification delivery failed.", {
@@ -299,6 +315,16 @@ export async function updateSellerProduct(
       error,
     });
   }
+
+  // Confirm the update/resubmission to the seller as well (deduplicated by event key).
+  await safeNotify("seller product updated confirmation", () =>
+    notifySellerProductUpdated({
+      productId: validProductId,
+      productName: saved.name,
+      sellerId,
+      updatedAt: notificationUpdatedAt,
+    })
+  );
 
   return toSellerProductDto(saved);
 }
@@ -330,6 +356,21 @@ export async function archiveSellerProduct(
   product.rejectionReason = null as never;
   await product.validate();
   const saved = (await product.save()) as unknown as ProductRecord;
+
+  const updatedAt = (saved.updatedAt ?? new Date()) as Date;
+  await safeNotify("product archived notifications", async () => {
+    const affectedBuyerIds = await orderRepository.findDistinctBuyerIdsByPaidProduct(validProductId);
+    await notifyProductArchived({
+      productId: validProductId,
+      productName: saved.name,
+      sellerId,
+      actorUserId: sellerId,
+      actorRole: "SELLER",
+      updatedAt,
+      affectedBuyerIds,
+    });
+  });
+
   return toSellerProductDto(saved);
 }
 
@@ -347,6 +388,7 @@ export async function deleteSellerProduct(
     throw createHttpError("Product not found.", 404);
   }
 
+  const productNameSnapshot = product.name;
   const storageIds = [
     ...new Set(getAllProductStorageIds(product).map((id) => id.toLowerCase())),
   ];
@@ -386,6 +428,16 @@ export async function deleteSellerProduct(
   if (!deleted) {
     throw createHttpError("Product not found.", 404);
   }
+
+  await safeNotify("product deleted notifications", async () => {
+    const affectedBuyerIds = await orderRepository.findDistinctBuyerIdsByPaidProduct(validProductId);
+    await notifyProductDeleted({
+      productId: validProductId,
+      productName: productNameSnapshot,
+      sellerId,
+      affectedBuyerIds,
+    });
+  });
 
   // Delete only GridFS files that are not referenced by any other product.
   const deletableIds = storageIds.filter((id) => !referencedByOther.has(id));

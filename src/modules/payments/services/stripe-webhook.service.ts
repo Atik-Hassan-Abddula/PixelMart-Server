@@ -4,8 +4,39 @@ import { getStripeClient, getStripeWebhookSecret, getStripeCheckoutCurrency } fr
 import { stripeWebhookEventRepository } from "../repositories/stripe-webhook-event.repository.js";
 import { paymentRepository } from "../repositories/payment.repository.js";
 import { orderRepository } from "../../orders/repositories/order.repository.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifyOrderPaid,
+  notifyOrderPaymentFailed,
+  notifySystemAlert,
+  type OrderItemLike,
+} from "../../notifications/services/notification.events.js";
 
 const WEBHOOK_PROCESSING_LEASE_MS = 5 * 60 * 1000; // 5 minutes; stale crash recovery.
+
+async function notifyPaidOrder(order: any): Promise<void> {
+  await safeNotify("order paid notifications", () =>
+    notifyOrderPaid({
+      orderId: order._id.toString(),
+      buyerId: order.buyerId.toString(),
+      items: (order.items ?? []) as unknown as OrderItemLike[],
+    })
+  );
+}
+
+async function notifyFailedOrder(
+  order: any,
+  status: "FAILED" | "CANCELLED"
+): Promise<void> {
+  await safeNotify("order payment failure notifications", () =>
+    notifyOrderPaymentFailed({
+      orderId: order._id.toString(),
+      buyerId: order.buyerId.toString(),
+      items: (order.items ?? []) as unknown as OrderItemLike[],
+      status,
+    })
+  );
+}
 
 type WebhookProcessingResult = {
   ok: boolean;
@@ -169,7 +200,8 @@ async function handlePaidCheckoutSession(
     throw createHttpError("Payment amount mismatch.", 400);
   }
 
-  // Idempotent success: already confirmed.
+  // Idempotent success: already confirmed. Re-emitting is safe because notification
+  // event keys are stable and duplicates are ignored at persistence time.
   if (payment.status === "SUCCEEDED" && order.paymentStatus === "PAID") {
     if (paymentIntentId && !payment.stripePaymentIntentId) {
       await paymentRepository.updateStripeIdentifiers({
@@ -177,6 +209,7 @@ async function handlePaidCheckoutSession(
         stripePaymentIntentId: paymentIntentId,
       });
     }
+    await notifyPaidOrder(order);
     return { ok: true, duplicate: false, ignored: false, message: "Payment already confirmed." };
   }
 
@@ -194,11 +227,13 @@ async function handlePaidCheckoutSession(
     if (!recoveredOrder) {
       const latestOrder = await orderRepository.findById(order._id.toString());
       if (latestOrder?.paymentStatus === "PAID") {
+        await notifyPaidOrder(order);
         return { ok: true, duplicate: false, ignored: false, message: "Payment already confirmed." };
       }
       throw new Error("Order recovery after verified payment failed.");
     }
 
+    await notifyPaidOrder(order);
     return { ok: true, duplicate: false, ignored: false, message: "Recovered paid order after verified payment." };
   }
 
@@ -234,6 +269,7 @@ async function handlePaidCheckoutSession(
     const latestPayment = await paymentRepository.findById(payment._id.toString());
     const latestOrder = await orderRepository.findById(order._id.toString());
     if (latestPayment?.status === "SUCCEEDED" && latestOrder?.paymentStatus === "PAID") {
+      await notifyPaidOrder(order);
       return { ok: true, duplicate: false, ignored: false, message: "Payment already confirmed." };
     }
     throw createHttpError("Payment confirmation could not be applied.", 409);
@@ -251,12 +287,14 @@ async function handlePaidCheckoutSession(
   if (!updatedOrder) {
     const latestOrder = await orderRepository.findById(order._id.toString());
     if (latestOrder?.paymentStatus === "PAID") {
+      await notifyPaidOrder(order);
       return { ok: true, duplicate: false, ignored: false, message: "Payment already confirmed." };
     }
     // Payment is succeeded but order not updated; leave event as FAILED so Stripe retries recovery.
     throw new Error("Order payment status update failed after verified payment.");
   }
 
+  await notifyPaidOrder(order);
   return { ok: true, duplicate: false, ignored: false, message: "Payment verified and order marked as paid." };
 }
 
@@ -357,6 +395,7 @@ async function handleFailedOrExpiredCheckoutSession(
     throw createHttpError("Order is not in a failure-transitionable state.", 409);
   }
 
+  await notifyFailedOrder(order, failureStatus);
   return { ok: true, duplicate: false, ignored: false, message: "Checkout failure/expiration processed." };
 }
 
@@ -446,6 +485,13 @@ async function processCheckoutEvent(event: Stripe.Event): Promise<WebhookProcess
         failureMessage: message,
       })
       .catch(() => undefined);
+    await safeNotify("webhook processing failure alert", () =>
+      notifySystemAlert({
+        eventId: event.id,
+        eventType: event.type,
+        errorMessage: message,
+      })
+    );
     throw error;
   }
 }

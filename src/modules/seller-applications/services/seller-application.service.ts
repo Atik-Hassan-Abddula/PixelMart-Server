@@ -2,6 +2,12 @@ import mongoose from "mongoose";
 import { sellerApplicationRepository } from "../repositories/seller-application.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifySellerApplicationApproved,
+  notifySellerApplicationRejected,
+  notifySellerApplicationSubmitted,
+} from "../../notifications/services/notification.events.js";
 import {
   isStoredUserRole,
   normalizeUserRole,
@@ -182,6 +188,14 @@ export async function submitSellerApplication(
       storeDescription: input.storeDescription,
     });
 
+    await safeNotify("seller application submitted notifications", () =>
+      notifySellerApplicationSubmitted({
+        applicationId: application._id.toString(),
+        applicantId,
+        storeName: application.storeName,
+      })
+    );
+
     return toSellerApplicationDto(application);
   } catch (error) {
     if (isDuplicateKeyError(error)) {
@@ -266,6 +280,15 @@ async function recoveryApprovedApplication(
     },
     requestId: requestId ?? null,
   });
+
+  await safeNotify("seller application approved notifications", () =>
+    notifySellerApplicationApproved({
+      applicationId: application._id.toString(),
+      applicantId,
+      storeName: application.storeName,
+      actorAdminId: actorUserId,
+    })
+  );
 
   return toAdminApplicationDto(application);
 }
@@ -394,6 +417,15 @@ export async function approveSellerApplication(
     requestId: options?.requestId ?? null,
   });
 
+  await safeNotify("seller application approved notifications", () =>
+    notifySellerApplicationApproved({
+      applicationId,
+      applicantId,
+      storeName: approved.storeName,
+      actorAdminId: reviewerId,
+    })
+  );
+
   return toAdminApplicationDto(approved);
 }
 
@@ -436,6 +468,15 @@ export async function rejectSellerApplication(
     },
     requestId: options?.requestId ?? null,
   });
+
+  await safeNotify("seller application rejected notifications", () =>
+    notifySellerApplicationRejected({
+      applicationId,
+      applicantId: rejected.applicantId.toString(),
+      storeName: rejected.storeName,
+      actorAdminId: reviewerId,
+    })
+  );
 
   return toAdminApplicationDto(rejected);
 }

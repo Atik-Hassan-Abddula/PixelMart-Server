@@ -1,5 +1,10 @@
 import { userRepository } from "../repositories/user.repository.js";
 import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifyUserRoleChangedByAdmin,
+  notifyUserStatusChangedByAdmin,
+} from "../../notifications/services/notification.events.js";
 import { isStoredUserRole, normalizeUserRole, type AppUserRole } from "../types/roles.js";
 
 function createHttpError(message: string, statusCode: number) {
@@ -66,6 +71,16 @@ export async function updateUserStatusAsAdmin(input: {
     requestId: input.requestId ?? null,
   });
 
+  await safeNotify("user status notifications", () =>
+    notifyUserStatusChangedByAdmin({
+      actorAdminId: input.actorUserId,
+      targetUserId: String(updated._id),
+      targetName: target.name,
+      status: input.status,
+      changedAt: new Date(),
+    })
+  );
+
   return updated;
 }
 
@@ -113,6 +128,17 @@ export async function updateUserRoleAsAdmin(input: {
     },
     requestId: input.requestId ?? null,
   });
+
+  await safeNotify("user role notifications", () =>
+    notifyUserRoleChangedByAdmin({
+      actorAdminId: input.actorUserId,
+      targetUserId: String(updated._id),
+      targetName: target.name,
+      previousRole: targetRole,
+      newRole: input.role,
+      changedAt: new Date(),
+    })
+  );
 
   return updated;
 }

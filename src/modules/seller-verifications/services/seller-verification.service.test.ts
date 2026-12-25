@@ -1,6 +1,8 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { sellerVerificationRepository } from "../repositories/seller-verification.repository.js";
+import { userRepository } from "../../users/repositories/user.repository.js";
+import { notificationRepository } from "../../notifications/repositories/notification.repository.js";
 import {
   getMySellerVerification,
   submitSellerVerification,
@@ -30,9 +32,13 @@ function makeRecord(overrides: Record<string, unknown> = {}) {
 test("submitSellerVerification creates a PENDING request when no previous request exists", async () => {
   const originalFind = sellerVerificationRepository.findLatestBySellerId;
   const originalCreate = sellerVerificationRepository.create;
+  const originalFindAdmins = userRepository.findAdminIds;
+  const originalCreateNotifications = notificationRepository.createManyIgnoreDuplicates;
   try {
     sellerVerificationRepository.findLatestBySellerId = (async () => null) as any;
     sellerVerificationRepository.create = (async (data: any) => makeRecord({ ...data, status: "PENDING" })) as any;
+    userRepository.findAdminIds = (async () => []) as any;
+    notificationRepository.createManyIgnoreDuplicates = (async () => ({ createdCount: 1 })) as any;
 
     const result = await submitSellerVerification(sellerId, {
       verificationType: "INDIVIDUAL",
@@ -44,6 +50,8 @@ test("submitSellerVerification creates a PENDING request when no previous reques
   } finally {
     sellerVerificationRepository.findLatestBySellerId = originalFind;
     sellerVerificationRepository.create = originalCreate;
+    userRepository.findAdminIds = originalFindAdmins;
+    notificationRepository.createManyIgnoreDuplicates = originalCreateNotifications;
   }
 });
 
@@ -76,15 +84,21 @@ test("submitSellerVerification rejects when latest request is APPROVED", async (
 test("submitSellerVerification allows resubmission after REJECTED", async () => {
   const originalFind = sellerVerificationRepository.findLatestBySellerId;
   const originalCreate = sellerVerificationRepository.create;
+  const originalFindAdmins = userRepository.findAdminIds;
+  const originalCreateNotifications = notificationRepository.createManyIgnoreDuplicates;
   try {
     sellerVerificationRepository.findLatestBySellerId = (async () => makeRecord({ status: "REJECTED", rejectionReason: "Missing info" })) as any;
     sellerVerificationRepository.create = (async (data: any) => makeRecord({ ...data, status: "PENDING" })) as any;
+    userRepository.findAdminIds = (async () => []) as any;
+    notificationRepository.createManyIgnoreDuplicates = (async () => ({ createdCount: 1 })) as any;
     const result = await submitSellerVerification(sellerId, { verificationType: "BUSINESS", fullName: "Jane Seller", businessName: "Studio", country: "BD" });
     assert.equal(result.status, "PENDING");
     assert.equal(result.verificationType, "BUSINESS");
   } finally {
     sellerVerificationRepository.findLatestBySellerId = originalFind;
     sellerVerificationRepository.create = originalCreate;
+    userRepository.findAdminIds = originalFindAdmins;
+    notificationRepository.createManyIgnoreDuplicates = originalCreateNotifications;
   }
 });
 

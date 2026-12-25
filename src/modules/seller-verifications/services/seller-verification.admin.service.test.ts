@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { sellerVerificationRepository } from "../repositories/seller-verification.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { adminAuditRepository } from "../../admin-audit/repositories/admin-audit.repository.js";
+import { notificationRepository } from "../../notifications/repositories/notification.repository.js";
 import {
   approveSellerVerificationAdmin,
   getSellerVerificationByIdAdmin,
@@ -63,12 +64,16 @@ test("approveSellerVerificationAdmin approves PENDING and records audit", async 
   const origFind = sellerVerificationRepository.findById;
   const origTransition = sellerVerificationRepository.transitionStatus;
   const origUsers = userRepository.findUsersByIds;
+  const origAdmins = userRepository.findAdminIds;
+  const origCreateNotifications = notificationRepository.createManyIgnoreDuplicates;
   const origAudit = adminAuditRepository.create;
   const audits: any[] = [];
   try {
     sellerVerificationRepository.findById = (async () => makeRecord({ status: "PENDING" })) as any;
     sellerVerificationRepository.transitionStatus = (async () => makeRecord({ status: "APPROVED", reviewedBy: { toString: () => reviewerId }, reviewedAt: new Date("2026-01-02T00:00:00.000Z"), rejectionReason: null })) as any;
     userRepository.findUsersByIds = (async () => []) as any;
+    userRepository.findAdminIds = (async () => []) as any;
+    notificationRepository.createManyIgnoreDuplicates = (async () => ({ createdCount: 1 })) as any;
     adminAuditRepository.create = (async (input: any) => { audits.push(input); return input; }) as any;
 
     const result = await approveSellerVerificationAdmin(verificationId, reviewerId, { requestId: "req-1" });
@@ -80,6 +85,8 @@ test("approveSellerVerificationAdmin approves PENDING and records audit", async 
     sellerVerificationRepository.findById = origFind;
     sellerVerificationRepository.transitionStatus = origTransition;
     userRepository.findUsersByIds = origUsers;
+    userRepository.findAdminIds = origAdmins;
+    notificationRepository.createManyIgnoreDuplicates = origCreateNotifications;
     adminAuditRepository.create = origAudit;
   }
 });
@@ -88,12 +95,16 @@ test("rejectSellerVerificationAdmin rejects PENDING with reason and records audi
   const origFind = sellerVerificationRepository.findById;
   const origTransition = sellerVerificationRepository.transitionStatus;
   const origUsers = userRepository.findUsersByIds;
+  const origAdmins = userRepository.findAdminIds;
+  const origCreateNotifications = notificationRepository.createManyIgnoreDuplicates;
   const origAudit = adminAuditRepository.create;
   const audits: any[] = [];
   try {
     sellerVerificationRepository.findById = (async () => makeRecord({ status: "PENDING" })) as any;
     sellerVerificationRepository.transitionStatus = (async () => makeRecord({ status: "REJECTED", reviewedBy: { toString: () => reviewerId }, reviewedAt: new Date("2026-01-02T00:00:00.000Z"), rejectionReason: "Incomplete docs" })) as any;
     userRepository.findUsersByIds = (async () => []) as any;
+    userRepository.findAdminIds = (async () => []) as any;
+    notificationRepository.createManyIgnoreDuplicates = (async () => ({ createdCount: 1 })) as any;
     adminAuditRepository.create = (async (input: any) => { audits.push(input); return input; }) as any;
 
     const result = await rejectSellerVerificationAdmin(verificationId, reviewerId, "Incomplete docs");
@@ -105,6 +116,8 @@ test("rejectSellerVerificationAdmin rejects PENDING with reason and records audi
     sellerVerificationRepository.findById = origFind;
     sellerVerificationRepository.transitionStatus = origTransition;
     userRepository.findUsersByIds = origUsers;
+    userRepository.findAdminIds = origAdmins;
+    notificationRepository.createManyIgnoreDuplicates = origCreateNotifications;
     adminAuditRepository.create = origAudit;
   }
 });

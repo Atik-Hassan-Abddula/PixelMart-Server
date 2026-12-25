@@ -2,6 +2,12 @@
 import { sellerVerificationRepository } from "../repositories/seller-verification.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifyVerificationApproved,
+  notifyVerificationRejected,
+  notifyVerificationSubmitted,
+} from "../../notifications/services/notification.events.js";
 import {
   isSellerVerificationStatus,
   type CreateSellerVerificationInput,
@@ -163,6 +169,13 @@ export async function submitSellerVerification(
       ...(input.businessName ? { businessName: input.businessName } : {}),
     })) as unknown as VerificationRecord;
 
+    await safeNotify("verification submitted notifications", () =>
+      notifyVerificationSubmitted({
+        verificationId: created._id.toString(),
+        sellerId,
+      })
+    );
+
     return toDto(created);
   } catch (error) {
     if (isDuplicateKeyError(error)) {
@@ -245,6 +258,14 @@ export async function approveSellerVerificationAdmin(
     requestId: options?.requestId ?? null,
   });
 
+  await safeNotify("verification approved notifications", () =>
+    notifyVerificationApproved({
+      verificationId,
+      sellerId: existing.sellerId.toString(),
+      actorAdminId: reviewerId,
+    })
+  );
+
   return toAdminDto(updated);
 }
 
@@ -299,6 +320,15 @@ export async function rejectSellerVerificationAdmin(
     reason: trimmedReason,
     requestId: options?.requestId ?? null,
   });
+
+  await safeNotify("verification rejected notifications", () =>
+    notifyVerificationRejected({
+      verificationId,
+      sellerId: existing.sellerId.toString(),
+      actorAdminId: reviewerId,
+      reason: trimmedReason,
+    })
+  );
 
   return toAdminDto(updated);
 }

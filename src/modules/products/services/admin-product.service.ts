@@ -3,6 +3,13 @@ import { productRepository } from "../repositories/product.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { categoryRepository } from "../../categories/repositories/category.repository.js";
 import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifyProductApproved,
+  notifyProductArchived,
+  notifyProductRejected,
+} from "../../notifications/services/notification.events.js";
+import { orderRepository } from "../../orders/repositories/order.repository.js";
 import {
   isProductStatus,
   type ProductStatus,
@@ -320,6 +327,16 @@ export async function approveAdminProduct(
     requestId: options.requestId ?? null,
   });
 
+  await safeNotify("admin product approved notifications", () =>
+    notifyProductApproved({
+      productId: saved._id.toString(),
+      productName: saved.name,
+      sellerId: saved.sellerId.toString(),
+      actorAdminId: options.actorUserId,
+      updatedAt: (saved.updatedAt ?? new Date()) as Date,
+    })
+  );
+
   const [seller] = await userRepository.findUsersByIds([saved.sellerId.toString()]);
   const category = await categoryRepository.findById(saved.categoryId.toString());
 
@@ -373,6 +390,17 @@ export async function rejectAdminProduct(
     requestId: options.requestId ?? null,
   });
 
+  await safeNotify("admin product rejected notifications", () =>
+    notifyProductRejected({
+      productId: saved._id.toString(),
+      productName: saved.name,
+      sellerId: saved.sellerId.toString(),
+      actorAdminId: options.actorUserId,
+      reason,
+      updatedAt: (saved.updatedAt ?? new Date()) as Date,
+    })
+  );
+
   const [seller] = await userRepository.findUsersByIds([saved.sellerId.toString()]);
   const category = await categoryRepository.findById(saved.categoryId.toString());
 
@@ -417,6 +445,21 @@ export async function archiveAdminProduct(
       after: { status: "ARCHIVED" },
     },
     requestId: options.requestId ?? null,
+  });
+
+  await safeNotify("admin product archived notifications", async () => {
+    const affectedBuyerIds = await orderRepository.findDistinctBuyerIdsByPaidProduct(
+      saved._id.toString()
+    );
+    await notifyProductArchived({
+      productId: saved._id.toString(),
+      productName: saved.name,
+      sellerId: saved.sellerId.toString(),
+      actorUserId: options.actorUserId,
+      actorRole: "ADMIN",
+      updatedAt: (saved.updatedAt ?? new Date()) as Date,
+      affectedBuyerIds,
+    });
   });
 
   const [seller] = await userRepository.findUsersByIds([saved.sellerId.toString()]);

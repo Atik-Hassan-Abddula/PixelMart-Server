@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { sendResponse } from "../../../utils/api-response.js";
 import {
+  deleteMyNotification,
   getMyUnreadNotificationCount,
   listMyNotifications,
   markAllMyNotificationsAsRead,
@@ -50,5 +51,17 @@ export const markAllMyNotificationsReadController: RequestHandler = async (req, 
     if (!req.user) return res.status(401).json({ success: false, message: "Authentication required." });
     const result = await markAllMyNotificationsAsRead(req.user.id);
     return sendResponse(res, 200, { success: true, message: "All notifications marked as read.", data: result });
+  } catch (error) { next(error); }
+};
+
+export const deleteMyNotificationController: RequestHandler = async (req, res, next) => {
+  try {
+    if (!req.user) return res.status(401).json({ success: false, message: "Authentication required." });
+    const parsed = notificationIdParamSchema.safeParse(req.params);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, message: "Invalid notification ID." });
+    }
+    const result = await deleteMyNotification(parsed.data.id, req.user.id);
+    return sendResponse(res, 200, { success: true, message: "Notification deleted.", data: result });
   } catch (error) { next(error); }
 };

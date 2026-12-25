@@ -3,6 +3,8 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import bcrypt from "bcryptjs";
 import { env } from "./env.js";
 import { getMongoDb } from "./db.js";
+import { safeNotify } from "../modules/notifications/services/notification.service.js";
+import { notifyUserRegistered } from "../modules/notifications/services/notification.events.js";
 
 const BCRYPT_SALT_ROUNDS = 12;
 
@@ -71,6 +73,18 @@ function createAuth() {
                 status: "ACTIVE",
               },
             };
+          },
+          after: async (user) => {
+            // Best-effort platform notification for admins. Must never block or fail sign-up.
+            const created = user as { id?: unknown; _id?: unknown; name?: unknown };
+            const rawId = created.id ?? created._id;
+            const userId = typeof rawId === "string" ? rawId : rawId ? String(rawId) : "";
+            await safeNotify("user registration notifications", () =>
+              notifyUserRegistered({
+                userId,
+                name: typeof created.name === "string" ? created.name : null,
+              })
+            );
           },
         },
       },

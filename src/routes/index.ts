@@ -24,6 +24,8 @@ import adminPaymentRoutes from "../modules/payments/routes/admin-payment.route.j
 import adminSellerVerificationRoutes from "../modules/seller-verifications/routes/admin-seller-verification.route.js";
 import aiRoutes from "../modules/ai/routes/ai.route.js";
 import notificationRoutes from "../modules/notifications/routes/notification.route.js";
+import refundRoutes from "../modules/refunds/routes/refund.route.js";
+import adminRefundRoutes from "../modules/refunds/routes/admin-refund.route.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
@@ -49,6 +51,8 @@ router.use("/dashboard", dashboardRoutes);
 router.use("/public", publicHomeRoutes);
 router.use("/ai", aiRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/refunds", refundRoutes);
+router.use("/admin/refunds", adminRefundRoutes);
 router.get("/health", (_req, res) => {
   return sendResponse(res, 200, {
     success: true,

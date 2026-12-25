@@ -1,5 +1,12 @@
-import { notificationRepository } from "../repositories/notification.repository.js";
+import mongoose from "mongoose";
+import { notificationRepository, type NotificationCreateInput } from "../repositories/notification.repository.js";
 import { orderRepository } from "../../orders/repositories/order.repository.js";
+import { userRepository } from "../../users/repositories/user.repository.js";
+import type {
+  NotificationEntityType,
+  NotificationRecipientRole,
+  NotificationType,
+} from "../types/notification.types.js";
 
 function createHttpError(message: string, statusCode: number) {
   return Object.assign(new Error(message), { statusCode });
@@ -14,15 +21,33 @@ export interface ProductUpdatedNotificationInput {
 
 export interface NotificationDto {
   id: string;
-  type: "PRODUCT_UPDATED";
+  type: NotificationType;
   title: string;
   message: string;
-  productId: string;
-  productName: string;
+  productId: string | null;
+  productName: string | null;
+  entityType: NotificationEntityType | null;
+  entityId: string | null;
+  actionUrl: string | null;
   isRead: boolean;
   readAt: Date | null;
   createdAt: Date | null;
 }
+
+export type NotificationDraft = {
+  recipientUserId: string;
+  recipientRole?: NotificationRecipientRole | null;
+  actorUserId?: string | null;
+  productId?: string | null;
+  type: NotificationType;
+  title: string;
+  message: string;
+  productNameSnapshot?: string | null;
+  entityType?: NotificationEntityType | null;
+  entityId?: string | null;
+  actionUrl?: string | null;
+  eventKey: string;
+};
 
 function toDto(n: any): NotificationDto {
   return {
@@ -30,12 +55,25 @@ function toDto(n: any): NotificationDto {
     type: n.type,
     title: n.title,
     message: n.message,
-    productId: String(n.productId),
-    productName: n.productNameSnapshot,
+    productId: n.productId ? String(n.productId) : null,
+    productName: n.productNameSnapshot ?? null,
+    entityType: n.entityType ?? null,
+    entityId: n.entityId ? String(n.entityId) : null,
+    actionUrl: n.actionUrl ?? null,
     isRead: Boolean(n.isRead),
     readAt: n.readAt ?? null,
     createdAt: n.createdAt ?? null,
   };
+}
+
+function sanitizeActionUrl(actionUrl: string | null | undefined): string | null {
+  if (typeof actionUrl !== "string") return null;
+  const trimmed = actionUrl.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  // Only relative in-app destinations are allowed. This prevents open redirects or
+  // protocol-relative URLs from ever being stored in notification records.
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  return trimmed;
 }
 
 export function buildProductUpdateEventKey(productId: string, updatedAt: Date): string {
@@ -69,17 +107,85 @@ export async function notifyProductUpdated(input: ProductUpdatedNotificationInpu
   const result = await notificationRepository.createManyIgnoreDuplicates(
     recipientIds.map((recipientUserId) => ({
       recipientUserId,
+      recipientRole: "BUYER" as const,
       actorUserId: input.actorUserId,
       productId: input.productId,
       type: "PRODUCT_UPDATED" as const,
       title,
       message,
       productNameSnapshot: input.productName,
+      entityType: "PRODUCT" as const,
+      entityId: input.productId,
+      actionUrl: `/products/${input.productId}`,
       eventKey,
     }))
   );
 
   return { createdCount: result.createdCount, recipientCount: recipientIds.length, eventKey };
+}
+
+/**
+ * Generic entry point for all other notification events. Invalid recipients are filtered
+ * by the repository; duplicate drafts for the same recipient + product + event key are
+ * collapsed before persistence.
+ */
+export async function createNotifications(items: NotificationDraft[]): Promise<{ createdCount: number }> {
+  if (items.length === 0) return { createdCount: 0 };
+
+  const seenKeys = new Set<string>();
+  const normalized: NotificationCreateInput[] = [];
+  for (const item of items) {
+    if (!item.recipientUserId || !mongoose.isValidObjectId(item.recipientUserId)) continue;
+    const productId = item.productId && mongoose.isValidObjectId(item.productId) ? item.productId : null;
+    const dedupeKey = `${item.recipientUserId}:${productId ?? "null"}:${item.eventKey}`;
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
+    normalized.push({
+      recipientUserId: item.recipientUserId,
+      recipientRole: item.recipientRole ?? null,
+      actorUserId: item.actorUserId ?? null,
+      productId,
+      type: item.type,
+      title: item.title,
+      message: item.message,
+      productNameSnapshot: item.productNameSnapshot ?? null,
+      entityType: item.entityType ?? "SYSTEM",
+      entityId: item.entityId ?? null,
+      actionUrl: sanitizeActionUrl(item.actionUrl),
+      eventKey: item.eventKey,
+    });
+  }
+
+  if (normalized.length === 0) return { createdCount: 0 };
+  return notificationRepository.createManyIgnoreDuplicates(normalized);
+}
+
+/**
+ * Notification emission is always best-effort: business mutations must never fail or roll
+ * back because a notification could not be written.
+ */
+export async function safeNotify<T>(label: string, task: () => Promise<T>): Promise<T | null> {
+  try {
+    return await task();
+  } catch (error) {
+    console.error(`[notifications] ${label} failed:`, error);
+    return null;
+  }
+}
+
+export async function getAdminRecipientIds(
+  excludeUserIds: Array<string | null | undefined> = []
+): Promise<string[]> {
+  const excluded = [
+    ...new Set(
+      excludeUserIds.filter(
+        (id): id is string => typeof id === "string" && mongoose.isValidObjectId(id)
+      )
+    ),
+  ];
+  const ids = await userRepository.findAdminIds(excluded);
+  const excludedSet = new Set(excluded);
+  return [...new Set(ids.map((id) => String(id)))].filter((id) => !excludedSet.has(id));
 }
 
 export async function listMyNotifications(recipientUserId: string, filters: { page?: number; limit?: number }) {
@@ -108,4 +214,13 @@ export async function markMyNotificationAsRead(notificationId: string, recipient
 
 export async function markAllMyNotificationsAsRead(recipientUserId: string) {
   return notificationRepository.markAllAsRead(recipientUserId);
+}
+
+export async function deleteMyNotification(notificationId: string, recipientUserId: string) {
+  const deleted = await notificationRepository.deleteByIdForRecipient(notificationId, recipientUserId);
+  if (!deleted) {
+    // Missing and not-owned both return 404 to avoid leaking other users' notification IDs.
+    throw createHttpError("Notification not found.", 404);
+  }
+  return { id: notificationId, deleted: true };
 }

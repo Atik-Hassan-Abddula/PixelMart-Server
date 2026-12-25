@@ -5,6 +5,12 @@ import { paymentRepository } from "../../payments/repositories/payment.repositor
 import { productRepository } from "../../products/repositories/product.repository.js";
 import { userRepository } from "../../users/repositories/user.repository.js";
 import { recordAdminAudit } from "../../admin-audit/services/admin-audit.service.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import {
+  notifyReviewRemoved,
+  notifyReviewSubmitted,
+  notifyReviewVisibilityChanged,
+} from "../../notifications/services/notification.events.js";
 import type { CreateReviewInput, UpdateReviewInput } from "../validations/review.validation.js";
 
 interface ReviewRecord {
@@ -44,6 +50,18 @@ function toReviewDto(
     product: product ?? null,
     createdAt: review.createdAt ?? null,
     updatedAt: review.updatedAt ?? null,
+  };
+}
+
+async function getReviewProductInfo(productId: string): Promise<{ productName: string; sellerId: string | null }> {
+  const product = await productRepository.findById(productId);
+  if (!product) {
+    return { productName: "Product", sellerId: null };
+  }
+  const record = product as unknown as { name?: string | null; sellerId?: { toString(): string } | null };
+  return {
+    productName: record.name ?? "Product",
+    sellerId: record.sellerId ? record.sellerId.toString() : null,
   };
 }
 
@@ -104,7 +122,19 @@ export async function createReview(buyerId: string, productId: string, input: Cr
       comment: input.comment ?? null,
       visibilityStatus: "VISIBLE",
     });
-    return toReviewDto(review as unknown as ReviewRecord);
+    const record = review as unknown as ReviewRecord;
+    const productRecord = product as unknown as { name?: string | null; sellerId?: { toString(): string } | null };
+    await safeNotify("review submitted notifications", () =>
+      notifyReviewSubmitted({
+        reviewId: record._id.toString(),
+        productId,
+        productName: productRecord.name ?? "Product",
+        sellerId: productRecord.sellerId ? productRecord.sellerId.toString() : "",
+        buyerId,
+        rating: record.rating,
+      })
+    );
+    return toReviewDto(record);
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === 11000) {
       throw createHttpError("You have already reviewed this product.", 409);
@@ -273,6 +303,24 @@ export async function setReviewVisibility(
     requestId: options.requestId ?? null,
   });
 
+  if (before !== visibilityStatus) {
+    const record = review as unknown as ReviewRecord;
+    await safeNotify("review visibility notifications", async () => {
+      const info = await getReviewProductInfo(record.productId.toString());
+      await notifyReviewVisibilityChanged({
+        reviewId,
+        productId: record.productId.toString(),
+        productName: info.productName,
+        sellerId: info.sellerId,
+        buyerId: record.buyerId.toString(),
+        visibilityStatus,
+        actorAdminId: options.actorUserId,
+        moderationReason: options.moderationReason ?? null,
+        changedAt: record.updatedAt ?? new Date(),
+      });
+    });
+  }
+
   return toReviewDto(review as unknown as ReviewRecord);
 }
 
@@ -301,6 +349,19 @@ export async function adminDeleteReview(
     },
     reason,
     requestId: options.requestId ?? null,
+  });
+
+  await safeNotify("review removed notifications", async () => {
+    const info = await getReviewProductInfo(existing.productId.toString());
+    await notifyReviewRemoved({
+      reviewId,
+      productId: existing.productId.toString(),
+      productName: info.productName,
+      sellerId: info.sellerId,
+      buyerId: existing.buyerId.toString(),
+      actorAdminId: options.actorUserId,
+      reason,
+    });
   });
 
   return { id: reviewId, deleted: true };

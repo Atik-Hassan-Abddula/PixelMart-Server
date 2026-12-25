@@ -4,12 +4,15 @@ import { notificationRepository } from "../repositories/notification.repository.
 import { orderRepository } from "../../orders/repositories/order.repository.js";
 import {
   buildProductUpdateEventKey,
+  createNotifications,
+  deleteMyNotification,
   getMyUnreadNotificationCount,
   getProductUpdateRecipients,
   listMyNotifications,
   markAllMyNotificationsAsRead,
   markMyNotificationAsRead,
   notifyProductUpdated,
+  safeNotify,
 } from "./notification.service.js";
 
 const actorSellerId = "507f1f77bcf86cd799439011";
@@ -154,5 +157,171 @@ test("markMyNotificationAsRead marks only the targeted notification (repo scoped
     assert.deepEqual(calls, [{ notificationId: "507f1f77bcf86cd799439099", recipientUserId: buyerA }]);
   } finally {
     notificationRepository.markAsRead = origMark;
+  }
+});
+
+test("listMyNotifications maps entity metadata and actionUrl and keeps legacy product fields", async () => {
+  const orig = notificationRepository.listByRecipient;
+  try {
+    notificationRepository.listByRecipient = (async () => ({
+      items: [
+        {
+          _id: { toString: () => "n2" },
+          type: "ORDER_PAID",
+          title: "Payment successful",
+          message: "Paid",
+          productId: null,
+          productNameSnapshot: null,
+          entityType: "ORDER",
+          entityId: { toString: () => "order-1" },
+          actionUrl: "/dashboard/buyer?tab=downloads",
+          isRead: true,
+          readAt: new Date("2026-01-02T00:00:00.000Z"),
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 20,
+      totalPages: 1,
+    })) as any;
+    const result = await listMyNotifications(buyerA, { page: 1, limit: 20 });
+    assert.equal(result.items[0]?.productId, null);
+    assert.equal(result.items[0]?.productName, null);
+    assert.equal(result.items[0]?.entityType, "ORDER");
+    assert.equal(result.items[0]?.entityId, "order-1");
+    assert.equal(result.items[0]?.actionUrl, "/dashboard/buyer?tab=downloads");
+    assert.equal(result.items[0]?.isRead, true);
+  } finally {
+    notificationRepository.listByRecipient = orig;
+  }
+});
+
+test("deleteMyNotification deletes only when owned by the recipient", async () => {
+  const origDelete = notificationRepository.deleteByIdForRecipient;
+  const calls: any[] = [];
+  try {
+    notificationRepository.deleteByIdForRecipient = (async (notificationId: string, recipientUserId: string) => {
+      calls.push({ notificationId, recipientUserId });
+      return notificationId === "507f1f77bcf86cd799439099" && recipientUserId === buyerA ? { _id: notificationId } : null;
+    }) as any;
+
+    const result = await deleteMyNotification("507f1f77bcf86cd799439099", buyerA);
+    assert.deepEqual(result, { id: "507f1f77bcf86cd799439099", deleted: true });
+
+    // Another user's attempt is scoped to their own recipient id and returns 404.
+    await assert.rejects(
+      () => deleteMyNotification("507f1f77bcf86cd799439099", buyerB),
+      (err: any) => err?.statusCode === 404
+    );
+    await assert.rejects(
+      () => deleteMyNotification("507f1f77bcf86cd799439098", buyerA),
+      (err: any) => err?.statusCode === 404
+    );
+    assert.deepEqual(calls, [
+      { notificationId: "507f1f77bcf86cd799439099", recipientUserId: buyerA },
+      { notificationId: "507f1f77bcf86cd799439099", recipientUserId: buyerB },
+      { notificationId: "507f1f77bcf86cd799439098", recipientUserId: buyerA },
+    ]);
+  } finally {
+    notificationRepository.deleteByIdForRecipient = origDelete;
+  }
+});
+
+test("createNotifications filters invalid recipients, deduplicates drafts and sanitizes action URLs", async () => {
+  const origCreate = notificationRepository.createManyIgnoreDuplicates;
+  let captured: any[] = [];
+  try {
+    notificationRepository.createManyIgnoreDuplicates = (async (items: any[]) => {
+      captured = items;
+      return { createdCount: items.length };
+    }) as any;
+
+    const result = await createNotifications([
+      {
+        recipientUserId: buyerA,
+        recipientRole: "BUYER",
+        actorUserId: null,
+        type: "ORDER_PLACED",
+        title: "Order placed",
+        message: "Placed",
+        entityType: "ORDER",
+        entityId: "507f1f77bcf86cd799439098",
+        actionUrl: "/dashboard/buyer?tab=orders",
+        eventKey: "order-placed:1",
+      },
+      {
+        // exact duplicate should collapse
+        recipientUserId: buyerA,
+        recipientRole: "BUYER",
+        type: "ORDER_PLACED",
+        title: "Order placed duplicate",
+        message: "Placed",
+        entityType: "ORDER",
+        entityId: "507f1f77bcf86cd799439098",
+        actionUrl: "https://evil.example/phish",
+        eventKey: "order-placed:1",
+      },
+      {
+        // invalid recipient should be dropped
+        recipientUserId: "not-an-id",
+        type: "ORDER_PLACED",
+        title: "Bad",
+        message: "Bad",
+        eventKey: "bad:1",
+      },
+      {
+        recipientUserId: buyerB,
+        type: "SYSTEM_ALERT",
+        title: "Alert",
+        message: "Unsafe URL",
+        actionUrl: "//evil.example",
+        eventKey: "alert:1",
+      },
+    ]);
+
+    assert.equal(result.createdCount, 2);
+    assert.equal(captured.length, 2);
+    assert.equal(captured[0]?.recipientUserId, buyerA);
+    assert.equal(captured[0]?.actionUrl, "/dashboard/buyer?tab=orders");
+    assert.equal(captured[0]?.productId, null);
+    assert.equal(captured[1]?.recipientUserId, buyerB);
+    assert.equal(captured[1]?.actionUrl, null);
+    assert.equal(captured[1]?.entityType, "SYSTEM");
+  } finally {
+    notificationRepository.createManyIgnoreDuplicates = origCreate;
+  }
+});
+
+test("notifyProductUpdated stores product navigation metadata and buyer role", async () => {
+  const origBuyers = orderRepository.findDistinctBuyerIdsByPaidProduct;
+  const origCreate = notificationRepository.createManyIgnoreDuplicates;
+  const captured: any[] = [];
+  try {
+    orderRepository.findDistinctBuyerIdsByPaidProduct = (async () => [buyerA]) as any;
+    notificationRepository.createManyIgnoreDuplicates = (async (items: any[]) => { captured.push(...items); return { createdCount: items.length }; }) as any;
+    await notifyProductUpdated({ productId, productName: "UI Kit", actorUserId: actorSellerId, updatedAt: new Date("2026-01-01T00:00:00.000Z") });
+    assert.equal(captured[0]?.recipientRole, "BUYER");
+    assert.equal(captured[0]?.entityType, "PRODUCT");
+    assert.equal(captured[0]?.entityId, productId);
+    assert.equal(captured[0]?.actionUrl, `/products/${productId}`);
+  } finally {
+    orderRepository.findDistinctBuyerIdsByPaidProduct = origBuyers;
+    notificationRepository.createManyIgnoreDuplicates = origCreate;
+  }
+});
+
+test("safeNotify returns null and does not throw when notification work fails", async () => {
+  const origError = console.error;
+  let logged = 0;
+  try {
+    console.error = (() => { logged += 1; }) as any;
+    const result = await safeNotify("test notification", async () => {
+      throw new Error("notification storage offline");
+    });
+    assert.equal(result, null);
+    assert.equal(logged, 1);
+  } finally {
+    console.error = origError;
   }
 });

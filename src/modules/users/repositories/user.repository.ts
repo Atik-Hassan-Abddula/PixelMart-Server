@@ -1,4 +1,5 @@
-﻿import { User } from "../models/user.model.js";
+﻿import mongoose from "mongoose";
+import { User } from "../models/user.model.js";
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -49,6 +50,21 @@ export const userRepository = {
     if (!normalized) return [];
     const users = await User.find({ email: normalized }).select("_id").lean();
     return users.map((u) => String(u._id));
+  },
+
+  async findAdminIds(excludeUserIds: string[] = []) {
+    const validExcluded = [...new Set(excludeUserIds)].filter((id) =>
+      mongoose.isValidObjectId(id)
+    );
+    const filter: Record<string, unknown> = {
+      role: "ADMIN",
+      status: "ACTIVE",
+    };
+    if (validExcluded.length > 0) {
+      filter._id = { $nin: validExcluded };
+    }
+    const admins = await User.find(filter).select("_id").lean();
+    return admins.map((admin) => String(admin._id));
   },
 
   async updateStatusById(userId: string, status: "ACTIVE" | "BLOCKED") {

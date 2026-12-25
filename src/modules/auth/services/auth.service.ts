@@ -2,6 +2,8 @@
 import type { RegisterInput } from "../validations/auth.validation.js";
 import { hashPassword } from "../utils/password.js";
 import { normalizeUserRole } from "../../users/types/roles.js";
+import { safeNotify } from "../../notifications/services/notification.service.js";
+import { notifyUserRegistered } from "../../notifications/services/notification.events.js";
 
 export async function registerUser(input: RegisterInput) {
   const existingUser = await userRepository.findUserByEmail(input.email);
@@ -19,6 +21,13 @@ export async function registerUser(input: RegisterInput) {
     email: input.email,
     password: hashedPassword,
   });
+
+  await safeNotify("user registration notifications", () =>
+    notifyUserRegistered({
+      userId: user._id.toString(),
+      name: user.name,
+    })
+  );
 
   return {
     id: user._id.toString(),
